@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      books: {
+        Row: {
+          abstractness: number
+          author: string
+          cover_url: string | null
+          created_at: string
+          difficulty_score: number
+          genre: string
+          id: string
+          lexical_density: number
+          synopsis: string | null
+          syntactic_complexity: number
+          title: string
+        }
+        Insert: {
+          abstractness: number
+          author: string
+          cover_url?: string | null
+          created_at?: string
+          difficulty_score: number
+          genre: string
+          id?: string
+          lexical_density: number
+          synopsis?: string | null
+          syntactic_complexity: number
+          title: string
+        }
+        Update: {
+          abstractness?: number
+          author?: string
+          cover_url?: string | null
+          created_at?: string
+          difficulty_score?: number
+          genre?: string
+          id?: string
+          lexical_density?: number
+          synopsis?: string | null
+          syntactic_complexity?: number
+          title?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
