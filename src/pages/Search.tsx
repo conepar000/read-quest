@@ -1,0 +1,72 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Search as SearchIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import BookCard from "@/components/BookCard";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+export default function SearchPage() {
+  const [query, setQuery] = useState("");
+  const [books, setBooks] = useState<Tables<"books">[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timeout = setTimeout(async () => {
+      setLoading(true);
+      let q = supabase.from("books").select("*").order("difficulty_score", { ascending: true });
+
+      if (query.trim()) {
+        q = q.or(`title.ilike.%${query}%,author.ilike.%${query}%`);
+      }
+
+      const { data } = await q;
+      setBooks(data || []);
+      setLoading(false);
+    }, 200);
+
+    return () => clearTimeout(timeout);
+  }, [query]);
+
+  return (
+    <div className="space-y-8">
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Search Books</h1>
+        <p className="text-muted-foreground mt-1">Find your next challenge</p>
+      </motion.div>
+
+      {/* Search input */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="relative"
+      >
+        <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by title or author..."
+          className="h-12 rounded-xl bg-card border-0 pl-11 shadow-depth text-foreground placeholder:text-muted-foreground/50 focus-visible:ring-primary"
+        />
+      </motion.div>
+
+      {/* Results */}
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="h-32 rounded-2xl bg-card shadow-depth animate-pulse" />
+          ))}
+        </div>
+      ) : books.length === 0 ? (
+        <p className="text-center text-muted-foreground py-12">No books found</p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {books.map((book, i) => (
+            <BookCard key={book.id} book={book} index={i} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

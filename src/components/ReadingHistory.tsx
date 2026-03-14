@@ -1,0 +1,53 @@
+import { motion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
+import type { ReadingEntry } from "@/lib/local-profile";
+
+interface ReadingHistoryProps {
+  entries: ReadingEntry[];
+}
+
+export default function ReadingHistory({ entries }: ReadingHistoryProps) {
+  if (entries.length === 0) {
+    return (
+      <div className="rounded-2xl bg-card p-8 shadow-depth text-center">
+        <p className="text-muted-foreground text-sm">
+          No books completed yet. Search for a book and start your ascent.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl bg-card shadow-depth overflow-hidden">
+      <div className="p-5 border-b border-border/50">
+        <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+          Reading History
+        </h3>
+      </div>
+      <div className="divide-y divide-border/30">
+        {entries.map((entry, i) => (
+          <motion.div
+            key={entry.bookId + entry.completedAt}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: i * 0.05 }}
+            className="flex items-center justify-between px-5 py-4"
+          >
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground truncate">{entry.bookTitle}</p>
+              <p className="text-xs text-muted-foreground">{entry.bookAuthor}</p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Badge variant="secondary" className="text-xs font-mono">
+                {entry.bookDifficulty}/10
+              </Badge>
+              <span className="font-mono text-sm font-bold text-primary">
+                +{entry.lqGained}
+              </span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
