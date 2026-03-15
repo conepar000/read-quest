@@ -24,6 +24,7 @@ export type Database = {
           genre: string
           id: string
           lexical_density: number
+          page_count: number | null
           synopsis: string | null
           syntactic_complexity: number
           title: string
@@ -37,6 +38,7 @@ export type Database = {
           genre: string
           id?: string
           lexical_density: number
+          page_count?: number | null
           synopsis?: string | null
           syntactic_complexity: number
           title: string
@@ -50,6 +52,7 @@ export type Database = {
           genre?: string
           id?: string
           lexical_density?: number
+          page_count?: number | null
           synopsis?: string | null
           syntactic_complexity?: number
           title?: string
