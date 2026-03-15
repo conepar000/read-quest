@@ -8,11 +8,11 @@ export interface RankInfo {
 
 export const RANKS: RankInfo[] = [
   { title: 'Casual Reader', minLQ: 0, color: 'hsl(210 15% 55%)' },
-  { title: 'Page Turner', minLQ: 200, color: 'hsl(160 60% 45%)' },
-  { title: 'Bookworm', minLQ: 350, color: 'hsl(45 80% 55%)' },
-  { title: 'Analytical Reader', minLQ: 500, color: 'hsl(280 70% 60%)' },
-  { title: 'Literary Scholar', minLQ: 700, color: 'hsl(220 90% 56%)' },
-  { title: 'Literary Titan', minLQ: 1000, color: 'hsl(0 80% 60%)' },
+  { title: 'Page Turner', minLQ: 200, color: 'hsl(160 60% 42%)' },
+  { title: 'Bookworm', minLQ: 350, color: 'hsl(45 85% 50%)' },
+  { title: 'Analytical Reader', minLQ: 500, color: 'hsl(280 70% 55%)' },
+  { title: 'Literary Scholar', minLQ: 700, color: 'hsl(220 90% 50%)' },
+  { title: 'Literary Titan', minLQ: 1000, color: 'hsl(0 80% 55%)' },
 ];
 
 export function getRank(lq: number): RankInfo {
@@ -23,25 +23,34 @@ export function getRank(lq: number): RankInfo {
 }
 
 /**
- * ELO-style LQ gain calculation.
- * Reading harder books relative to your level yields more points.
- * Books far below your level yield minimal points.
+ * ELO-style LQ gain with much greater reward for hard books.
+ * Books like Ulysses (9.7) give massive points. Easy books give minimal.
+ * Page count adds a length bonus (longer books = more effort).
  */
-export function calculateLQGain(currentLQ: number, bookDifficulty: number): number {
-  // Normalize difficulty to an "expected" LQ range (1=100, 10=1000)
+export function calculateLQGain(currentLQ: number, bookDifficulty: number, pageCount?: number): number {
   const bookLQ = bookDifficulty * 100;
   
-  // K-factor (base points available)
-  const K = 40;
+  // Higher K-factor for bigger swings
+  const K = 64;
   
-  // Expected score (probability you can handle this book)
-  const expected = 1 / (1 + Math.pow(10, (bookLQ - currentLQ) / 400));
+  // Expected score
+  const expected = 1 / (1 + Math.pow(10, (bookLQ - currentLQ) / 300));
   
-  // You always "win" by completing the book, so actual = 1
-  const gain = Math.round(K * (1 - expected));
+  // Base gain
+  let gain = K * (1 - expected);
   
-  // Minimum 1 point for any book
-  return Math.max(1, gain);
+  // Difficulty multiplier: exponential boost for hard books (7+ gets a big bonus)
+  if (bookDifficulty >= 7) {
+    gain *= 1 + (bookDifficulty - 7) * 0.4; // up to 2.2x for difficulty 10
+  }
+  
+  // Length bonus: books over 500 pages get extra credit
+  if (pageCount && pageCount > 300) {
+    const lengthBonus = Math.min(1.5, 1 + (pageCount - 300) / 1000);
+    gain *= lengthBonus;
+  }
+  
+  return Math.max(2, Math.round(gain));
 }
 
 export function getNextRank(lq: number): RankInfo | null {
@@ -57,4 +66,21 @@ export function getProgressToNextRank(lq: number): number {
   const range = nextRank.minLQ - currentRank.minLQ;
   const progress = lq - currentRank.minLQ;
   return Math.min(100, Math.round((progress / range) * 100));
+}
+
+/**
+ * Get difficulty color based on score
+ */
+export function getDifficultyColor(score: number): string {
+  if (score <= 3) return 'hsl(var(--difficulty-easy))';
+  if (score <= 5.5) return 'hsl(var(--difficulty-medium))';
+  if (score <= 7.5) return 'hsl(var(--difficulty-hard))';
+  return 'hsl(var(--difficulty-extreme))';
+}
+
+export function getDifficultyLabel(score: number): string {
+  if (score <= 3) return 'Easy';
+  if (score <= 5.5) return 'Moderate';
+  if (score <= 7.5) return 'Challenging';
+  return 'Extreme';
 }

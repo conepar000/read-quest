@@ -10,10 +10,19 @@ export interface ReadingEntry {
   completedAt: string;
 }
 
+export interface QueueEntry {
+  bookId: string;
+  bookTitle: string;
+  bookAuthor: string;
+  bookCoverUrl?: string;
+  addedAt: string;
+}
+
 export interface UserProfile {
   displayName: string;
   lqScore: number;
   readingHistory: ReadingEntry[];
+  readingQueue: QueueEntry[];
   createdAt: string;
 }
 
@@ -24,6 +33,7 @@ function getDefaultProfile(): UserProfile {
     displayName: 'Reader',
     lqScore: 100,
     readingHistory: [],
+    readingQueue: [],
     createdAt: new Date().toISOString(),
   };
 }
@@ -31,7 +41,12 @@ function getDefaultProfile(): UserProfile {
 export function getProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const profile = JSON.parse(raw);
+      // Migrate old profiles without readingQueue
+      if (!profile.readingQueue) profile.readingQueue = [];
+      return profile;
+    }
   } catch {}
   const profile = getDefaultProfile();
   saveProfile(profile);
@@ -46,6 +61,8 @@ export function addReadingEntry(entry: ReadingEntry): UserProfile {
   const profile = getProfile();
   profile.readingHistory.unshift(entry);
   profile.lqScore += entry.lqGained;
+  // Remove from queue if it was there
+  profile.readingQueue = profile.readingQueue.filter(q => q.bookId !== entry.bookId);
   saveProfile(profile);
   return profile;
 }
@@ -60,4 +77,25 @@ export function getAverageDifficulty(): number {
   if (profile.readingHistory.length === 0) return 0;
   const sum = profile.readingHistory.reduce((acc, e) => acc + e.bookDifficulty, 0);
   return Math.round((sum / profile.readingHistory.length) * 10) / 10;
+}
+
+export function addToQueue(entry: QueueEntry): UserProfile {
+  const profile = getProfile();
+  if (!profile.readingQueue.some(q => q.bookId === entry.bookId)) {
+    profile.readingQueue.push(entry);
+    saveProfile(profile);
+  }
+  return profile;
+}
+
+export function removeFromQueue(bookId: string): UserProfile {
+  const profile = getProfile();
+  profile.readingQueue = profile.readingQueue.filter(q => q.bookId !== bookId);
+  saveProfile(profile);
+  return profile;
+}
+
+export function isInQueue(bookId: string): boolean {
+  const profile = getProfile();
+  return profile.readingQueue.some(q => q.bookId === bookId);
 }

@@ -3,17 +3,18 @@ import { motion } from "framer-motion";
 import LQScoreDisplay from "@/components/LQScoreDisplay";
 import NextChallenge from "@/components/NextChallenge";
 import ReadingHistory from "@/components/ReadingHistory";
+import ReadingQueue from "@/components/ReadingQueue";
 import { getProfile, getAverageDifficulty } from "@/lib/local-profile";
 import type { UserProfile } from "@/lib/local-profile";
 
 export default function Dashboard() {
   const [profile, setProfile] = useState<UserProfile>(getProfile());
 
+  const refreshProfile = () => setProfile(getProfile());
+
   useEffect(() => {
-    // Listen for profile updates from other components
-    const handler = () => setProfile(getProfile());
-    window.addEventListener("lexis-profile-update", handler);
-    return () => window.removeEventListener("lexis-profile-update", handler);
+    window.addEventListener("lexis-profile-update", refreshProfile);
+    return () => window.removeEventListener("lexis-profile-update", refreshProfile);
   }, []);
 
   const avgDiff = getAverageDifficulty();
@@ -42,6 +43,9 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Reading Queue */}
+      <ReadingQueue entries={profile.readingQueue} onUpdate={refreshProfile} />
 
       {/* History */}
       <ReadingHistory entries={profile.readingHistory} />

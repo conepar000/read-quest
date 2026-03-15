@@ -6,47 +6,52 @@
 
 @layer base {
   :root {
-    --background: 222 20% 8%;
-    --foreground: 210 20% 92%;
+    --background: 40 20% 97%;
+    --foreground: 222 20% 12%;
 
-    --card: 222 18% 12%;
-    --card-foreground: 210 20% 92%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 20% 12%;
 
-    --popover: 222 18% 12%;
-    --popover-foreground: 210 20% 92%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 20% 12%;
 
-    --primary: 220 90% 56%;
+    --primary: 220 90% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 222 16% 18%;
-    --secondary-foreground: 210 20% 85%;
+    --secondary: 220 14% 92%;
+    --secondary-foreground: 222 20% 30%;
 
-    --muted: 222 14% 16%;
-    --muted-foreground: 215 15% 55%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 215 15% 45%;
 
-    --accent: 220 90% 56%;
+    --accent: 220 90% 50%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 222 14% 18%;
-    --input: 222 14% 18%;
-    --ring: 220 90% 56%;
+    --border: 220 14% 88%;
+    --input: 220 14% 88%;
+    --ring: 220 90% 50%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 222 20% 6%;
-    --sidebar-foreground: 210 20% 85%;
-    --sidebar-primary: 220 90% 56%;
+    --sidebar-background: 40 15% 95%;
+    --sidebar-foreground: 222 20% 30%;
+    --sidebar-primary: 220 90% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 16% 14%;
-    --sidebar-accent-foreground: 210 20% 92%;
-    --sidebar-border: 222 14% 16%;
-    --sidebar-ring: 220 90% 56%;
+    --sidebar-accent: 220 14% 90%;
+    --sidebar-accent-foreground: 222 20% 12%;
+    --sidebar-border: 220 14% 88%;
+    --sidebar-ring: 220 90% 50%;
 
-    --electric-glow: 220 100% 65%;
-    --surface-elevated: 222 16% 14%;
+    --electric-glow: 220 100% 60%;
+    --surface-elevated: 0 0% 100%;
+
+    --difficulty-easy: 160 60% 42%;
+    --difficulty-medium: 45 85% 50%;
+    --difficulty-hard: 25 90% 55%;
+    --difficulty-extreme: 0 80% 55%;
   }
 }
 
@@ -67,13 +72,13 @@
 
 @layer utilities {
   .shadow-glow {
-    box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.3),
-                0 8px 30px -10px hsl(var(--primary) / 0.15);
+    box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.2),
+                0 8px 30px -10px hsl(var(--primary) / 0.1);
   }
 
   .shadow-depth {
-    box-shadow: 0 2px 8px -2px hsl(222 20% 4% / 0.5),
-                0 12px 40px -8px hsl(222 20% 4% / 0.4);
+    box-shadow: 0 1px 3px 0 hsl(222 20% 50% / 0.08),
+                0 4px 16px -2px hsl(222 20% 50% / 0.06);
   }
 
   .text-gradient {

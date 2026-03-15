@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { getDifficultyColor } from "@/lib/lq-engine";
 import type { ReadingEntry } from "@/lib/local-profile";
 
 interface ReadingHistoryProps {
@@ -25,28 +26,35 @@ export default function ReadingHistory({ entries }: ReadingHistoryProps) {
         </h3>
       </div>
       <div className="divide-y divide-border/30">
-        {entries.map((entry, i) => (
-          <motion.div
-            key={entry.bookId + entry.completedAt}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: i * 0.05 }}
-            className="flex items-center justify-between px-5 py-4"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{entry.bookTitle}</p>
-              <p className="text-xs text-muted-foreground">{entry.bookAuthor}</p>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <Badge variant="secondary" className="text-xs font-mono">
-                {entry.bookDifficulty}/10
-              </Badge>
-              <span className="font-mono text-sm font-bold text-primary">
-                +{entry.lqGained}
-              </span>
-            </div>
-          </motion.div>
-        ))}
+        {entries.map((entry, i) => {
+          const diffColor = getDifficultyColor(entry.bookDifficulty);
+          return (
+            <motion.div
+              key={entry.bookId + entry.completedAt}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: i * 0.05 }}
+              className="flex items-center justify-between px-5 py-4"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">{entry.bookTitle}</p>
+                <p className="text-xs text-muted-foreground">{entry.bookAuthor}</p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <Badge
+                  variant="secondary"
+                  className="text-xs font-mono"
+                  style={{ color: diffColor }}
+                >
+                  {entry.bookDifficulty}/10
+                </Badge>
+                <span className="font-mono text-sm font-bold text-primary">
+                  +{entry.lqGained}
+                </span>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
