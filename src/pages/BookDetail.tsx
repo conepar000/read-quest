@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CheckCircle2, Zap } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Zap, BookOpen, BookPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DifficultyBreakdown from "@/components/DifficultyBreakdown";
+import LevelUpCelebration from "@/components/LevelUpCelebration";
 import { supabase } from "@/integrations/supabase/client";
-import { calculateLQGain, getRank } from "@/lib/lq-engine";
-import { getProfile, addReadingEntry, hasReadBook } from "@/lib/local-profile";
+import { calculateLQGain, getRank, getDifficultyColor } from "@/lib/lq-engine";
+import { getProfile, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
 import type { Tables } from "@/integrations/supabase/types";
 
 export default function BookDetail() {
@@ -16,8 +17,11 @@ export default function BookDetail() {
   const [book, setBook] = useState<Tables<"books"> | null>(null);
   const [loading, setLoading] = useState(true);
   const [alreadyRead, setAlreadyRead] = useState(false);
+  const [inQueue, setInQueue] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
   const [lqGained, setLqGained] = useState(0);
+  const [showLevelUp, setShowLevelUp] = useState(false);
+  const [newRankInfo, setNewRankInfo] = useState<any>(null);
 
   useEffect(() => {
     async function fetch() {
@@ -25,33 +29,57 @@ export default function BookDetail() {
       const { data } = await supabase.from("books").select("*").eq("id", id).single();
       setBook(data);
       setAlreadyRead(hasReadBook(id));
+      setInQueue(isInQueue(id));
       setLoading(false);
     }
     fetch();
   }, [id]);
 
-  const handleMarkAsRead = () => {
+  const handleAddToQueue = () => {
     if (!book) return;
-    const profile = getProfile();
-    const gain = calculateLQGain(profile.lqScore, book.difficulty_score);
-
-    addReadingEntry({
+    addToQueue({
       bookId: book.id,
       bookTitle: book.title,
       bookAuthor: book.author,
-      bookDifficulty: book.difficulty_score,
+      bookCoverUrl: book.cover_url || undefined,
+      addedAt: new Date().toISOString(),
+    });
+    setInQueue(true);
+    window.dispatchEvent(new Event("lexis-profile-update"));
+  };
+
+  const handleMarkAsRead = () => {
+    if (!book) return;
+    const profileBefore = getProfile();
+    const rankBefore = getRank(profileBefore.lqScore);
+    const gain = calculateLQGain(profileBefore.lqScore, Number(book.difficulty_score), book.page_count || undefined);
+
+    const profileAfter = addReadingEntry({
+      bookId: book.id,
+      bookTitle: book.title,
+      bookAuthor: book.author,
+      bookDifficulty: Number(book.difficulty_score),
       bookGenre: book.genre,
       lqGained: gain,
       completedAt: new Date().toISOString(),
     });
 
+    const rankAfter = getRank(profileAfter.lqScore);
     setLqGained(gain);
     setJustCompleted(true);
     setAlreadyRead(true);
+    setInQueue(false);
 
-    // Notify dashboard
+    // Check for rank up
+    if (rankAfter.title !== rankBefore.title) {
+      setNewRankInfo(rankAfter);
+      setShowLevelUp(true);
+    }
+
     window.dispatchEvent(new Event("lexis-profile-update"));
   };
+
+  const handleLevelUpComplete = useCallback(() => setShowLevelUp(false), []);
 
   if (loading) {
     return (
@@ -74,10 +102,20 @@ export default function BookDetail() {
   }
 
   const profile = getProfile();
-  const potentialGain = calculateLQGain(profile.lqScore, book.difficulty_score);
+  const potentialGain = calculateLQGain(profile.lqScore, Number(book.difficulty_score), book.page_count || undefined);
+  const diffColor = getDifficultyColor(Number(book.difficulty_score));
 
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
+      {/* Level up celebration */}
+      {newRankInfo && (
+        <LevelUpCelebration
+          show={showLevelUp}
+          newRank={newRankInfo}
+          onComplete={handleLevelUpComplete}
+        />
+      )}
+
       {/* Back */}
       <Button variant="ghost" onClick={() => navigate(-1)} className="text-muted-foreground -ml-2">
         <ArrowLeft className="h-4 w-4 mr-1" /> Back
@@ -85,12 +123,39 @@ export default function BookDetail() {
 
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">{book.title}</h1>
-            <p className="text-lg text-muted-foreground mt-1">{book.author}</p>
+        <div className="flex gap-6">
+          {/* Cover */}
+          {book.cover_url && (
+            <img
+              src={book.cover_url}
+              alt={`${book.title} cover`}
+              className="w-24 h-36 rounded-xl object-cover shadow-depth shrink-0 bg-secondary"
+            />
+          )}
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">{book.title}</h1>
+                <p className="text-lg text-muted-foreground mt-1">{book.author}</p>
+              </div>
+              <Badge variant="secondary" className="text-sm shrink-0">{book.genre}</Badge>
+            </div>
+
+            <div className="flex items-center gap-3 mt-3">
+              <span
+                className="font-mono text-lg font-bold"
+                style={{ color: diffColor }}
+              >
+                {Number(book.difficulty_score)}/10
+              </span>
+              {book.page_count && (
+                <span className="text-sm text-muted-foreground">
+                  · {book.page_count} pages
+                </span>
+              )}
+            </div>
           </div>
-          <Badge variant="secondary" className="text-sm shrink-0">{book.genre}</Badge>
         </div>
 
         {book.synopsis && (
@@ -103,7 +168,7 @@ export default function BookDetail() {
         lexicalDensity={book.lexical_density}
         syntacticComplexity={book.syntactic_complexity}
         abstractness={book.abstractness}
-        difficultyScore={book.difficulty_score}
+        difficultyScore={Number(book.difficulty_score)}
       />
 
       {/* Action */}
@@ -134,19 +199,37 @@ export default function BookDetail() {
               <p className="text-sm text-muted-foreground">You've already completed this book</p>
             </motion.div>
           ) : (
-            <motion.div key="action" className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Complete this challenge</p>
-                <p className="font-mono text-xl font-bold text-primary">+{potentialGain} LQ</p>
+            <motion.div key="action" className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Complete this challenge</p>
+                  <p className="font-mono text-xl font-bold text-primary">+{potentialGain} LQ</p>
+                </div>
+                <Button
+                  onClick={handleMarkAsRead}
+                  className="rounded-xl shadow-glow gap-2"
+                  size="lg"
+                >
+                  <Zap className="h-4 w-4" />
+                  Mark as Read
+                </Button>
               </div>
-              <Button
-                onClick={handleMarkAsRead}
-                className="rounded-xl shadow-glow gap-2"
-                size="lg"
-              >
-                <Zap className="h-4 w-4" />
-                Mark as Read
-              </Button>
+              {!inQueue && (
+                <Button
+                  variant="outline"
+                  onClick={handleAddToQueue}
+                  className="w-full gap-2 rounded-xl"
+                >
+                  <BookPlus className="h-4 w-4" />
+                  Add to Reading Queue
+                </Button>
+              )}
+              {inQueue && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground justify-center">
+                  <BookOpen className="h-4 w-4" />
+                  In your reading queue
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
