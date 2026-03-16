@@ -1,16 +1,16 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Zap } from "lucide-react";
+import { BarChart3, Search, Zap, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { to: "/", icon: BarChart3, label: "Dashboard" },
+  { to: "/explore", icon: Compass, label: "Explore" },
   { to: "/search", icon: Search, label: "Search" },
 ];
 
 export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Top nav */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-2">
@@ -43,12 +43,10 @@ export default function AppLayout() {
         </div>
       </header>
 
-      {/* Content */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <Outlet />
       </main>
 
-      {/* Footer tagline */}
       <footer className="border-t border-border/30 py-6 text-center">
         <p className="text-xs tracking-widest uppercase text-muted-foreground/60">
           Stop Scrolling. Start Ascending.

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DifficultyBreakdown from "@/components/DifficultyBreakdown";
 import LevelUpCelebration from "@/components/LevelUpCelebration";
+import ProgressToast from "@/components/ProgressToast";
 import { supabase } from "@/integrations/supabase/client";
 import { calculateLQGain, getRank, getDifficultyColor } from "@/lib/lq-engine";
 import { getProfile, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
@@ -20,7 +21,9 @@ export default function BookDetail() {
   const [inQueue, setInQueue] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
   const [lqGained, setLqGained] = useState(0);
+  const [newScore, setNewScore] = useState(0);
   const [showLevelUp, setShowLevelUp] = useState(false);
+  const [showProgressToast, setShowProgressToast] = useState(false);
   const [newRankInfo, setNewRankInfo] = useState<any>(null);
 
   useEffect(() => {
@@ -60,20 +63,27 @@ export default function BookDetail() {
       bookAuthor: book.author,
       bookDifficulty: Number(book.difficulty_score),
       bookGenre: book.genre,
+      bookCoverUrl: book.cover_url || undefined,
       lqGained: gain,
       completedAt: new Date().toISOString(),
     });
 
     const rankAfter = getRank(profileAfter.lqScore);
     setLqGained(gain);
+    setNewScore(profileAfter.lqScore);
     setJustCompleted(true);
     setAlreadyRead(true);
     setInQueue(false);
 
+    // Show progress toast
+    setShowProgressToast(true);
+
     // Check for rank up
     if (rankAfter.title !== rankBefore.title) {
-      setNewRankInfo(rankAfter);
-      setShowLevelUp(true);
+      setTimeout(() => {
+        setNewRankInfo(rankAfter);
+        setShowLevelUp(true);
+      }, 1500);
     }
 
     window.dispatchEvent(new Event("lexis-profile-update"));
@@ -107,7 +117,6 @@ export default function BookDetail() {
 
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
-      {/* Level up celebration */}
       {newRankInfo && (
         <LevelUpCelebration
           show={showLevelUp}
@@ -116,15 +125,19 @@ export default function BookDetail() {
         />
       )}
 
-      {/* Back */}
+      <ProgressToast
+        show={showProgressToast}
+        lqGained={lqGained}
+        newScore={newScore}
+        onComplete={() => setShowProgressToast(false)}
+      />
+
       <Button variant="ghost" onClick={() => navigate(-1)} className="text-muted-foreground -ml-2">
         <ArrowLeft className="h-4 w-4 mr-1" /> Back
       </Button>
 
-      {/* Header */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex gap-6">
-          {/* Cover */}
           {book.cover_url && (
             <img
               src={book.cover_url}
@@ -132,7 +145,6 @@ export default function BookDetail() {
               className="w-24 h-36 rounded-xl object-cover shadow-depth shrink-0 bg-secondary"
             />
           )}
-
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -141,12 +153,8 @@ export default function BookDetail() {
               </div>
               <Badge variant="secondary" className="text-sm shrink-0">{book.genre}</Badge>
             </div>
-
             <div className="flex items-center gap-3 mt-3">
-              <span
-                className="font-mono text-lg font-bold"
-                style={{ color: diffColor }}
-              >
+              <span className="font-mono text-lg font-bold" style={{ color: diffColor }}>
                 {Number(book.difficulty_score)}/10
               </span>
               {book.page_count && (
@@ -157,13 +165,11 @@ export default function BookDetail() {
             </div>
           </div>
         </div>
-
         {book.synopsis && (
           <p className="text-muted-foreground mt-4 leading-relaxed">{book.synopsis}</p>
         )}
       </motion.div>
 
-      {/* Difficulty breakdown */}
       <DifficultyBreakdown
         lexicalDensity={book.lexical_density}
         syntacticComplexity={book.syntactic_complexity}
@@ -171,7 +177,6 @@ export default function BookDetail() {
         difficultyScore={Number(book.difficulty_score)}
       />
 
-      {/* Action */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -190,7 +195,7 @@ export default function BookDetail() {
               <p className="text-lg font-bold text-foreground">Challenge Complete!</p>
               <p className="font-mono text-3xl font-black text-gradient">+{lqGained} LQ</p>
               <p className="text-sm text-muted-foreground">
-                New rank: {getRank(profile.lqScore).title}
+                New rank: {getRank(profile.lqScore).emoji} {getRank(profile.lqScore).title}
               </p>
             </motion.div>
           ) : alreadyRead ? (

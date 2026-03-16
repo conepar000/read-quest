@@ -1,11 +1,10 @@
-// localStorage-based user profile (swap to Supabase auth later)
-
 export interface ReadingEntry {
   bookId: string;
   bookTitle: string;
   bookAuthor: string;
   bookDifficulty: number;
   bookGenre: string;
+  bookCoverUrl?: string;
   lqGained: number;
   completedAt: string;
 }
@@ -43,7 +42,6 @@ export function getProfile(): UserProfile {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (raw) {
       const profile = JSON.parse(raw);
-      // Migrate old profiles without readingQueue
       if (!profile.readingQueue) profile.readingQueue = [];
       return profile;
     }
@@ -61,7 +59,6 @@ export function addReadingEntry(entry: ReadingEntry): UserProfile {
   const profile = getProfile();
   profile.readingHistory.unshift(entry);
   profile.lqScore += entry.lqGained;
-  // Remove from queue if it was there
   profile.readingQueue = profile.readingQueue.filter(q => q.bookId !== entry.bookId);
   saveProfile(profile);
   return profile;

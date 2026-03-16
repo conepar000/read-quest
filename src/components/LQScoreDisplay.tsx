@@ -28,7 +28,6 @@ export default function LQScoreDisplay({ score, animate = true }: LQScoreDisplay
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // ease out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplayed(Math.round(start + diff * eased));
       if (progress < 1) frameRef.current = requestAnimationFrame(tick);
@@ -56,9 +55,10 @@ export default function LQScoreDisplay({ score, animate = true }: LQScoreDisplay
           {displayed}
         </span>
         <span
-          className="mb-1 rounded-md px-3 py-1 text-xs font-semibold"
+          className="mb-1 rounded-md px-3 py-1 text-xs font-semibold flex items-center gap-1.5"
           style={{ backgroundColor: rank.color + '22', color: rank.color }}
         >
+          <span className="text-base">{rank.emoji}</span>
           {rank.title}
         </span>
       </div>
@@ -66,8 +66,12 @@ export default function LQScoreDisplay({ score, animate = true }: LQScoreDisplay
       {nextRank && (
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs text-muted-foreground">
-            <span>{rank.title}</span>
-            <span>{nextRank.title} — {nextRank.minLQ} LQ</span>
+            <span className="flex items-center gap-1">
+              <span>{rank.emoji}</span> {rank.title}
+            </span>
+            <span className="flex items-center gap-1">
+              {nextRank.emoji} {nextRank.title} — {nextRank.minLQ} LQ
+            </span>
           </div>
           <Progress value={progress} className="h-2 bg-secondary" />
         </div>

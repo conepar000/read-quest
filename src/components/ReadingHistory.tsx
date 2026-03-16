@@ -34,9 +34,22 @@ export default function ReadingHistory({ entries }: ReadingHistoryProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: i * 0.05 }}
-              className="flex items-center justify-between px-5 py-4"
+              className="flex items-center gap-3 px-5 py-4"
             >
-              <div className="min-w-0">
+              {/* Book cover thumbnail */}
+              {entry.bookCoverUrl ? (
+                <img
+                  src={entry.bookCoverUrl}
+                  alt=""
+                  className="w-8 h-12 rounded object-cover bg-secondary shrink-0"
+                  loading="lazy"
+                />
+              ) : (
+                <div className="w-8 h-12 rounded bg-secondary shrink-0 flex items-center justify-center text-xs text-muted-foreground">
+                  📖
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-foreground truncate">{entry.bookTitle}</p>
                 <p className="text-xs text-muted-foreground">{entry.bookAuthor}</p>
               </div>
