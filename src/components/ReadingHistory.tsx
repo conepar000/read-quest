@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { getDifficultyColor } from "@/lib/lq-engine";
+import { supabase } from "@/integrations/supabase/client";
 import type { ReadingEntry } from "@/lib/local-profile";
 
 interface ReadingHistoryProps {
@@ -8,6 +10,27 @@ interface ReadingHistoryProps {
 }
 
 export default function ReadingHistory({ entries }: ReadingHistoryProps) {
+  const [coverMap, setCoverMap] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    // Fetch covers from DB for entries missing bookCoverUrl
+    const missingIds = entries
+      .filter(e => !e.bookCoverUrl)
+      .map(e => e.bookId);
+    if (missingIds.length === 0) return;
+
+    const uniqueIds = [...new Set(missingIds)];
+    supabase
+      .from("books")
+      .select("id, cover_url")
+      .in("id", uniqueIds)
+      .then(({ data }) => {
+        if (!data) return;
+        const map: Record<string, string> = {};
+        data.forEach(b => { if (b.cover_url) map[b.id] = b.cover_url; });
+        setCoverMap(map);
+      });
+  }, [entries]);
   if (entries.length === 0) {
     return (
       <div className="rounded-2xl bg-card p-8 shadow-depth text-center">
@@ -37,9 +60,9 @@ export default function ReadingHistory({ entries }: ReadingHistoryProps) {
               className="flex items-center gap-3 px-5 py-4"
             >
               {/* Book cover thumbnail */}
-              {entry.bookCoverUrl ? (
+              {(entry.bookCoverUrl || coverMap[entry.bookId]) ? (
                 <img
-                  src={entry.bookCoverUrl}
+                  src={entry.bookCoverUrl || coverMap[entry.bookId]}
                   alt=""
                   className="w-8 h-12 rounded object-cover bg-secondary shrink-0"
                   loading="lazy"
