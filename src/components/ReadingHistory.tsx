@@ -1,6 +1,8 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { getDifficultyColor } from "@/lib/lq-engine";
+import { supabase } from "@/integrations/supabase/client";
 import type { ReadingEntry } from "@/lib/local-profile";
 
 interface ReadingHistoryProps {
