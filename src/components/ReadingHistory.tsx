@@ -10,6 +10,27 @@ interface ReadingHistoryProps {
 }
 
 export default function ReadingHistory({ entries }: ReadingHistoryProps) {
+  const [coverMap, setCoverMap] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    // Fetch covers from DB for entries missing bookCoverUrl
+    const missingIds = entries
+      .filter(e => !e.bookCoverUrl)
+      .map(e => e.bookId);
+    if (missingIds.length === 0) return;
+
+    const uniqueIds = [...new Set(missingIds)];
+    supabase
+      .from("books")
+      .select("id, cover_url")
+      .in("id", uniqueIds)
+      .then(({ data }) => {
+        if (!data) return;
+        const map: Record<string, string> = {};
+        data.forEach(b => { if (b.cover_url) map[b.id] = b.cover_url; });
+        setCoverMap(map);
+      });
+  }, [entries]);
   if (entries.length === 0) {
     return (
       <div className="rounded-2xl bg-card p-8 shadow-depth text-center">
