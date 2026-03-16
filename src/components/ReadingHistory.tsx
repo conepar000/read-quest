@@ -60,9 +60,9 @@ export default function ReadingHistory({ entries }: ReadingHistoryProps) {
               className="flex items-center gap-3 px-5 py-4"
             >
               {/* Book cover thumbnail */}
-              {entry.bookCoverUrl ? (
+              {(entry.bookCoverUrl || coverMap[entry.bookId]) ? (
                 <img
-                  src={entry.bookCoverUrl}
+                  src={entry.bookCoverUrl || coverMap[entry.bookId]}
                   alt=""
                   className="w-8 h-12 rounded object-cover bg-secondary shrink-0"
                   loading="lazy"
