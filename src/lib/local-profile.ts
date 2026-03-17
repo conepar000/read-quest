@@ -17,11 +17,20 @@ export interface QueueEntry {
   addedAt: string;
 }
 
+export interface OnboardingData {
+  ageRange: string;
+  booksLastYear: string;
+  motivation: string[];
+  genres: string[];
+  completedAt: string;
+}
+
 export interface UserProfile {
   displayName: string;
   lqScore: number;
   readingHistory: ReadingEntry[];
   readingQueue: QueueEntry[];
+  onboarding?: OnboardingData;
   createdAt: string;
 }
 
@@ -64,6 +73,17 @@ export function addReadingEntry(entry: ReadingEntry): UserProfile {
   return profile;
 }
 
+export function removeReadingEntry(bookId: string, completedAt: string): UserProfile {
+  const profile = getProfile();
+  const entry = profile.readingHistory.find(e => e.bookId === bookId && e.completedAt === completedAt);
+  if (entry) {
+    profile.lqScore = Math.max(0, profile.lqScore - entry.lqGained);
+    profile.readingHistory = profile.readingHistory.filter(e => !(e.bookId === bookId && e.completedAt === completedAt));
+    saveProfile(profile);
+  }
+  return profile;
+}
+
 export function hasReadBook(bookId: string): boolean {
   const profile = getProfile();
   return profile.readingHistory.some((e) => e.bookId === bookId);
@@ -95,4 +115,16 @@ export function removeFromQueue(bookId: string): UserProfile {
 export function isInQueue(bookId: string): boolean {
   const profile = getProfile();
   return profile.readingQueue.some(q => q.bookId === bookId);
+}
+
+export function isOnboardingComplete(): boolean {
+  const profile = getProfile();
+  return !!profile.onboarding;
+}
+
+export function saveOnboarding(data: OnboardingData): UserProfile {
+  const profile = getProfile();
+  profile.onboarding = data;
+  saveProfile(profile);
+  return profile;
 }

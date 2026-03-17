@@ -48,7 +48,7 @@ export default function Dashboard() {
       <ReadingQueue entries={profile.readingQueue} onUpdate={refreshProfile} />
 
       {/* History */}
-      <ReadingHistory entries={profile.readingHistory} />
+      <ReadingHistory entries={profile.readingHistory} onUpdate={refreshProfile} />
     </div>
   );
 }

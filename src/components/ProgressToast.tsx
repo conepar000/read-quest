@@ -2,6 +2,32 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRank, getNextRank, getProgressToNextRank } from "@/lib/lq-engine";
 
+const BOOK_EMOJIS = ['📕', '📗', '📘', '📙', '📚', '📖', '📓', '📔'];
+
+function FloatingBook({ delay, index }: { delay: number; index: number }) {
+  const emoji = BOOK_EMOJIS[index % BOOK_EMOJIS.length];
+  const xDir = (Math.random() - 0.5) * 120;
+  const yDir = -(30 + Math.random() * 80);
+
+  return (
+    <motion.span
+      className="absolute text-lg pointer-events-none"
+      style={{ bottom: '50%', left: '50%' }}
+      initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
+      animate={{
+        opacity: [0, 1, 1, 0],
+        x: xDir,
+        y: yDir,
+        scale: [0, 1.2, 1, 0.5],
+        rotate: (Math.random() - 0.5) * 60,
+      }}
+      transition={{ duration: 1.8, delay, ease: "easeOut" }}
+    >
+      {emoji}
+    </motion.span>
+  );
+}
+
 interface ProgressToastProps {
   show: boolean;
   lqGained: number;
@@ -18,16 +44,15 @@ export default function ProgressToast({ show, lqGained, newScore, onComplete }: 
   useEffect(() => {
     if (!show) return;
 
-    // Animate from old progress to new
     const oldScore = newScore - lqGained;
     const oldProgress = getProgressToNextRank(oldScore);
     setAnimatedProgress(oldProgress);
 
     const timer = setTimeout(() => {
       setAnimatedProgress(targetProgress);
-    }, 300);
+    }, 600);
 
-    const dismiss = setTimeout(onComplete, 3500);
+    const dismiss = setTimeout(onComplete, 5500);
     return () => {
       clearTimeout(timer);
       clearTimeout(dismiss);
@@ -40,14 +65,21 @@ export default function ProgressToast({ show, lqGained, newScore, onComplete }: 
         <motion.div
           className="fixed bottom-6 right-6 z-40 w-80 rounded-2xl p-5 shadow-glow"
           style={{
-            background: 'hsl(230 15% 14%)',
-            border: '1px solid hsl(230 12% 22%)',
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
           }}
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
           transition={{ type: "spring", damping: 20, stiffness: 300 }}
         >
+          {/* Floating book emojis */}
+          <div className="relative">
+            {Array.from({ length: 8 }, (_, i) => (
+              <FloatingBook key={i} delay={0.3 + i * 0.15} index={i} />
+            ))}
+          </div>
+
           <div className="flex items-center gap-3 mb-3">
             <motion.span
               className="text-2xl"
@@ -80,17 +112,27 @@ export default function ProgressToast({ show, lqGained, newScore, onComplete }: 
                   {nextRank.emoji} {nextRank.title}
                 </span>
               </div>
-              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div className="relative h-3 w-full overflow-hidden rounded-full bg-secondary">
                 <motion.div
-                  className="h-full rounded-full"
+                  className="h-full rounded-full relative overflow-hidden"
                   style={{
                     background: `linear-gradient(90deg, ${rank.color}, hsl(var(--primary)))`,
-                    boxShadow: `0 0 10px ${rank.color}66`,
+                    boxShadow: `0 0 12px ${rank.color}66, 0 0 24px hsl(var(--primary) / 0.3)`,
                   }}
                   initial={{ width: `${animatedProgress}%` }}
                   animate={{ width: `${animatedProgress}%` }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                />
+                  transition={{ duration: 2.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+                >
+                  {/* Shimmer effect on the bar */}
+                  <motion.div
+                    className="absolute inset-0"
+                    style={{
+                      background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
+                    }}
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 0.5, ease: "easeInOut" }}
+                  />
+                </motion.div>
               </div>
               <p className="text-xs text-muted-foreground text-center">
                 {nextRank.minLQ - newScore} LQ to {nextRank.title}

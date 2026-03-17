@@ -8,7 +8,8 @@ export interface RankInfo {
 }
 
 export const RANKS: RankInfo[] = [
-  { title: 'Casual Reader', minLQ: 0, color: 'hsl(210 15% 55%)', emoji: '📖' },
+  { title: 'Noob Reader', minLQ: 0, color: 'hsl(0 0% 50%)', emoji: '🫠' },
+  { title: 'Casual Reader', minLQ: 75, color: 'hsl(210 15% 55%)', emoji: '📖' },
   { title: 'Page Turner', minLQ: 200, color: 'hsl(160 70% 45%)', emoji: '📄' },
   { title: 'Bookworm', minLQ: 350, color: 'hsl(45 90% 55%)', emoji: '🐛' },
   { title: 'Analytical Reader', minLQ: 500, color: 'hsl(280 70% 55%)', emoji: '🔬' },
@@ -29,16 +30,24 @@ export function calculateLQGain(currentLQ: number, bookDifficulty: number, pageC
   const expected = 1 / (1 + Math.pow(10, (bookLQ - currentLQ) / 300));
   let gain = K * (1 - expected);
 
+  // Exponential reward for hard books (7+)
   if (bookDifficulty >= 7) {
-    gain *= 1 + (bookDifficulty - 7) * 0.4;
+    const exponent = 1 + (bookDifficulty - 7) * 0.6;
+    gain *= Math.pow(1.5, exponent);
   }
 
+  // Extra exponential for extreme books (9+)
+  if (bookDifficulty >= 9) {
+    gain *= 1 + (bookDifficulty - 9) * 2;
+  }
+
+  // Length bonus
   if (pageCount && pageCount > 300) {
-    const lengthBonus = Math.min(1.5, 1 + (pageCount - 300) / 1000);
+    const lengthBonus = Math.min(2.0, 1 + (pageCount - 300) / 600);
     gain *= lengthBonus;
   }
 
-  return Math.max(2, Math.round(gain));
+  return Math.max(3, Math.round(gain));
 }
 
 export function getNextRank(lq: number): RankInfo | null {
@@ -68,4 +77,18 @@ export function getDifficultyLabel(score: number): string {
   if (score <= 5.5) return 'Moderate';
   if (score <= 7.5) return 'Challenging';
   return 'Extreme';
+}
+
+/** Returns the minimum LQ required to read a book of a given difficulty */
+export function getRequiredLQ(difficulty: number): number {
+  if (difficulty <= 4) return 0;
+  if (difficulty <= 6) return 75;
+  if (difficulty <= 7.5) return 200;
+  if (difficulty <= 8.5) return 350;
+  return 500;
+}
+
+/** Check if a user can read a book based on their LQ */
+export function canReadBook(userLQ: number, bookDifficulty: number): boolean {
+  return userLQ >= getRequiredLQ(bookDifficulty);
 }
