@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy } from "lucide-react";
+import { Trophy, X } from "lucide-react";
 import type { RankInfo } from "@/lib/lq-engine";
 
 interface LevelUpCelebrationProps {
@@ -9,10 +9,10 @@ interface LevelUpCelebrationProps {
   onComplete: () => void;
 }
 
-const EMOJIS = ['🎉', '🔥', '⚡', '🌟', '✨', '💎', '🏆', '🎊', '💥', '🚀', '📚', '🧠'];
+const EMOJIS = ['🎉', '🔥', '⚡', '🌟', '✨', '💎', '🏆', '🎊', '💥', '🚀', '📚', '🧠', '📖', '📕', '📗', '📘'];
 
 function Particle({ delay, x, y }: { delay: number; x: number; y: number }) {
-  const isEmoji = Math.random() > 0.4;
+  const isEmoji = Math.random() > 0.3;
   const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
 
   return (
@@ -30,9 +30,9 @@ function Particle({ delay, x, y }: { delay: number; x: number; y: number }) {
         x: x,
         y: y,
         scale: [0, 1.5, 0.5],
-        rotate: Math.random() * 360,
+        rotate: Math.random() * 720 - 360,
       }}
-      transition={{ duration: 2, delay, ease: "easeOut" }}
+      transition={{ duration: 3, delay, ease: "easeOut" }}
     >
       {isEmoji ? emoji : null}
     </motion.div>
@@ -41,33 +41,36 @@ function Particle({ delay, x, y }: { delay: number; x: number; y: number }) {
 
 export default function LevelUpCelebration({ show, newRank, onComplete }: LevelUpCelebrationProps) {
   const [particles] = useState(() =>
-    Array.from({ length: 50 }, (_, i) => ({
+    Array.from({ length: 70 }, (_, i) => ({
       id: i,
-      delay: Math.random() * 0.5,
-      x: (Math.random() - 0.5) * 500,
-      y: (Math.random() - 0.5) * 500 - 150,
+      delay: Math.random() * 0.8,
+      x: (Math.random() - 0.5) * 600,
+      y: (Math.random() - 0.5) * 600 - 150,
     }))
   );
-
-  useEffect(() => {
-    if (show) {
-      const timer = setTimeout(onComplete, 4000);
-      return () => clearTimeout(timer);
-    }
-  }, [show, onComplete]);
 
   return (
     <AnimatePresence>
       {show && (
         <motion.div
           className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ backgroundColor: 'hsl(230 15% 8% / 0.9)' }}
+          style={{ backgroundColor: 'hsl(var(--background) / 0.92)' }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          onClick={onComplete}
+          transition={{ duration: 0.5 }}
         >
+          {/* X Close button */}
+          <motion.button
+            onClick={onComplete}
+            className="absolute top-6 right-6 z-50 rounded-full p-2 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 1.5 }}
+          >
+            <X className="h-6 w-6" />
+          </motion.button>
+
           {/* Particles */}
           <div className="absolute top-1/2 left-1/2">
             {particles.map((p) => (
@@ -85,7 +88,7 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
             }}
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: [0, 3, 2.5], opacity: [0, 0.8, 0.3] }}
-            transition={{ duration: 1.5, ease: "easeOut" }}
+            transition={{ duration: 2.5, ease: "easeOut" }}
           />
 
           {/* Main content */}
@@ -94,21 +97,21 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
-            transition={{ type: "spring", damping: 12, stiffness: 200 }}
+            transition={{ type: "spring", damping: 10, stiffness: 150, delay: 0.2 }}
           >
             {/* Trophy with emojis */}
             <motion.div
               className="relative"
               initial={{ rotate: -20, scale: 0 }}
               animate={{ rotate: 0, scale: 1 }}
-              transition={{ type: "spring", delay: 0.2, damping: 8 }}
+              transition={{ type: "spring", delay: 0.4, damping: 8 }}
             >
               <Trophy
                 className="h-24 w-24 mx-auto drop-shadow-lg"
                 style={{ color: newRank.color, filter: `drop-shadow(0 0 20px ${newRank.color})` }}
               />
               {/* Emoji burst from trophy */}
-              {['🔥', '⚡', '✨', '💎', '🎉', '🌟'].map((e, i) => (
+              {['🔥', '⚡', '✨', '💎', '🎉', '🌟', '📚', '🧠', '🏆', '🎊'].map((e, i) => (
                 <motion.span
                   key={i}
                   className="absolute text-2xl pointer-events-none"
@@ -116,11 +119,11 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
                   initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
                   animate={{
                     opacity: [0, 1, 0],
-                    x: Math.cos((i / 6) * Math.PI * 2) * 80,
-                    y: Math.sin((i / 6) * Math.PI * 2) * 80 - 30,
-                    scale: [0, 1.3, 0],
+                    x: Math.cos((i / 10) * Math.PI * 2) * 100,
+                    y: Math.sin((i / 10) * Math.PI * 2) * 100 - 30,
+                    scale: [0, 1.5, 0],
                   }}
-                  transition={{ delay: 0.5 + i * 0.1, duration: 1.2, ease: "easeOut" }}
+                  transition={{ delay: 0.8 + i * 0.12, duration: 1.8, ease: "easeOut" }}
                 >
                   {e}
                 </motion.span>
@@ -131,7 +134,7 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
               className="text-sm font-semibold uppercase tracking-widest text-muted-foreground"
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.6 }}
             >
               Rank Up!
             </motion.p>
@@ -140,7 +143,7 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
               className="flex items-center justify-center gap-3"
               initial={{ y: 20, opacity: 0, scale: 0.8 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              transition={{ delay: 0.4, type: "spring", damping: 10 }}
+              transition={{ delay: 0.8, type: "spring", damping: 10 }}
             >
               <span className="text-4xl">{newRank.emoji}</span>
               <h2
@@ -152,12 +155,12 @@ export default function LevelUpCelebration({ show, newRank, onComplete }: LevelU
             </motion.div>
 
             <motion.p
-              className="text-sm text-muted-foreground"
+              className="text-sm text-muted-foreground mt-6"
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.6 }}
+              transition={{ delay: 1.2 }}
             >
-              Tap anywhere to continue
+              Keep reading to unlock harder books
             </motion.p>
           </motion.div>
         </motion.div>

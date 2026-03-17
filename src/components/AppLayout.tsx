@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Zap, Compass } from "lucide-react";
+import { BarChart3, Search, Zap, Compass, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { to: "/", icon: BarChart3, label: "Dashboard" },
   { to: "/explore", icon: Compass, label: "Explore" },
   { to: "/search", icon: Search, label: "Search" },
+  { to: "/about", icon: Info, label: "About" },
 ];
 
 export default function AppLayout() {

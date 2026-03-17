@@ -1,14 +1,14 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CheckCircle2, Zap, BookOpen, BookPlus } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Zap, BookOpen, BookPlus, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DifficultyBreakdown from "@/components/DifficultyBreakdown";
 import LevelUpCelebration from "@/components/LevelUpCelebration";
 import ProgressToast from "@/components/ProgressToast";
 import { supabase } from "@/integrations/supabase/client";
-import { calculateLQGain, getRank, getDifficultyColor } from "@/lib/lq-engine";
+import { calculateLQGain, getRank, getDifficultyColor, canReadBook, getRequiredLQ } from "@/lib/lq-engine";
 import { getProfile, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -75,15 +75,13 @@ export default function BookDetail() {
     setAlreadyRead(true);
     setInQueue(false);
 
-    // Show progress toast
     setShowProgressToast(true);
 
-    // Check for rank up
     if (rankAfter.title !== rankBefore.title) {
       setTimeout(() => {
         setNewRankInfo(rankAfter);
         setShowLevelUp(true);
-      }, 1500);
+      }, 2000);
     }
 
     window.dispatchEvent(new Event("lexis-profile-update"));
@@ -114,6 +112,8 @@ export default function BookDetail() {
   const profile = getProfile();
   const potentialGain = calculateLQGain(profile.lqScore, Number(book.difficulty_score), book.page_count || undefined);
   const diffColor = getDifficultyColor(Number(book.difficulty_score));
+  const locked = !canReadBook(profile.lqScore, Number(book.difficulty_score));
+  const requiredLQ = getRequiredLQ(Number(book.difficulty_score));
 
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
@@ -162,6 +162,11 @@ export default function BookDetail() {
                   · {book.page_count} pages
                 </span>
               )}
+              {locked && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-lg">
+                  <Lock className="h-3 w-3" /> Locked
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -202,6 +207,18 @@ export default function BookDetail() {
             <motion.div key="read" className="text-center space-y-2">
               <CheckCircle2 className="h-8 w-8 text-muted-foreground mx-auto" />
               <p className="text-sm text-muted-foreground">You've already completed this book</p>
+            </motion.div>
+          ) : locked ? (
+            <motion.div key="locked" className="text-center space-y-3">
+              <Lock className="h-10 w-10 text-muted-foreground mx-auto" />
+              <p className="text-lg font-bold text-foreground">Book Locked</p>
+              <p className="text-sm text-muted-foreground">
+                Reach <span className="font-mono font-bold text-primary">{requiredLQ} LQ</span> to unlock this book.
+                Read easier books to level up first!
+              </p>
+              <div className="text-xs text-muted-foreground">
+                Your LQ: <span className="font-mono font-bold">{profile.lqScore}</span> / {requiredLQ} needed
+              </div>
             </motion.div>
           ) : (
             <motion.div key="action" className="space-y-4">
