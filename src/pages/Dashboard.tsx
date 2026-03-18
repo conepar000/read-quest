@@ -4,10 +4,13 @@ import LQScoreDisplay from "@/components/LQScoreDisplay";
 import NextChallenge from "@/components/NextChallenge";
 import ReadingHistory from "@/components/ReadingHistory";
 import ReadingQueue from "@/components/ReadingQueue";
-import { getProfile, getAverageDifficulty } from "@/lib/local-profile";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { getAverageDifficulty, getProfile } from "@/lib/local-profile";
 import type { UserProfile } from "@/lib/local-profile";
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile>(getProfile());
 
   const refreshProfile = () => setProfile(getProfile());
@@ -29,6 +32,21 @@ export default function Dashboard() {
       >
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
         <p className="text-muted-foreground mt-1">Track your literary ascent</p>
+      </motion.div>
+
+      {/* Inspirational quote card */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="rounded-2xl bg-primary/5 border border-primary/20 p-6 text-center"
+      >
+        <p className="text-sm italic text-foreground/80">
+          "A reader lives a thousand lives before he dies. The man who never reads lives only one."
+        </p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary mt-2">
+          YOU CHOOSE WHAT YOU CONSUME
+        </p>
       </motion.div>
 
       {/* LQ + Stats */}
