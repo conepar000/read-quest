@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          category: string
+          description: string
+          emoji: string
+          id: string
+          title: string
+        }
+        Insert: {
+          category?: string
+          description: string
+          emoji: string
+          id: string
+          title: string
+        }
+        Update: {
+          category?: string
+          description?: string
+          emoji?: string
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       books: {
         Row: {
           abstractness: number
@@ -58,6 +82,149 @@ export type Database = {
           title?: string
         }
         Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+          lq_score: number
+          onboarding_data: Json | null
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+          lq_score?: number
+          onboarding_data?: Json | null
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+          lq_score?: number
+          onboarding_data?: Json | null
+        }
+        Relationships: []
+      }
+      reading_history: {
+        Row: {
+          book_id: string
+          completed_at: string
+          id: string
+          lq_gained: number
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          completed_at?: string
+          id?: string
+          lq_gained?: number
+          user_id: string
+        }
+        Update: {
+          book_id?: string
+          completed_at?: string
+          id?: string
+          lq_gained?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_history_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reading_queue: {
+        Row: {
+          added_at: string
+          book_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          book_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          book_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_queue_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          id?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wishlist: {
+        Row: {
+          added_at: string
+          book_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          book_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          book_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wishlist_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "books"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

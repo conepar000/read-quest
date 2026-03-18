@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import SearchPage from "@/pages/Search";
@@ -10,37 +11,46 @@ import ExplorePage from "@/pages/Explore";
 import BookDetail from "@/pages/BookDetail";
 import AboutPage from "@/pages/About";
 import Onboarding from "@/pages/Onboarding";
+import Auth from "@/pages/Auth";
+import WishlistPage from "@/pages/Wishlist";
+import AchievementsPage from "@/pages/Achievements";
+import ChatPage from "@/pages/Chat";
 import NotFound from "@/pages/NotFound";
-import { isOnboardingComplete } from "@/lib/local-profile";
 
 const queryClient = new QueryClient();
 
-function RequireOnboarding({ children }: { children: React.ReactNode }) {
-  if (!isOnboardingComplete()) {
-    return <Navigate to="/onboarding" replace />;
-  }
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><div className="h-8 w-8 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  if (!user) return <Navigate to="/auth" replace />;
   return <>{children}</>;
 }
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route element={<RequireOnboarding><AppLayout /></RequireOnboarding>}>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/explore" element={<ExplorePage />} />
-            <Route path="/search" element={<SearchPage />} />
-            <Route path="/book/:id" element={<BookDetail />} />
-            <Route path="/about" element={<AboutPage />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
+            <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/explore" element={<ExplorePage />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route path="/book/:id" element={<BookDetail />} />
+              <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/achievements" element={<AchievementsPage />} />
+              <Route path="/chat" element={<ChatPage />} />
+              <Route path="/about" element={<AboutPage />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

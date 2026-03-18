@@ -1,24 +1,29 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CheckCircle2, Zap, BookOpen, BookPlus, Lock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Zap, BookOpen, BookPlus, Lock, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DifficultyBreakdown from "@/components/DifficultyBreakdown";
 import LevelUpCelebration from "@/components/LevelUpCelebration";
 import ProgressToast from "@/components/ProgressToast";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { calculateLQGain, getRank, getDifficultyColor, canReadBook, getRequiredLQ } from "@/lib/lq-engine";
 import { getProfile, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
+import { checkAndUnlockAchievements } from "@/lib/achievements";
 import type { Tables } from "@/integrations/supabase/types";
+import { toast } from "sonner";
 
 export default function BookDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [book, setBook] = useState<Tables<"books"> | null>(null);
   const [loading, setLoading] = useState(true);
   const [alreadyRead, setAlreadyRead] = useState(false);
   const [inQueue, setInQueue] = useState(false);
+  const [inWishlist, setInWishlist] = useState(false);
   const [justCompleted, setJustCompleted] = useState(false);
   const [lqGained, setLqGained] = useState(0);
   const [newScore, setNewScore] = useState(0);
@@ -33,10 +38,20 @@ export default function BookDetail() {
       setBook(data);
       setAlreadyRead(hasReadBook(id));
       setInQueue(isInQueue(id));
+      // Check wishlist
+      if (user) {
+        const { data: wl } = await supabase
+          .from("wishlist")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("book_id", id)
+          .maybeSingle();
+        setInWishlist(!!wl);
+      }
       setLoading(false);
     }
     fetch();
-  }, [id]);
+  }, [id, user]);
 
   const handleAddToQueue = () => {
     if (!book) return;
@@ -51,7 +66,20 @@ export default function BookDetail() {
     window.dispatchEvent(new Event("lexis-profile-update"));
   };
 
-  const handleMarkAsRead = () => {
+  const handleToggleWishlist = async () => {
+    if (!book || !user) return;
+    if (inWishlist) {
+      await supabase.from("wishlist").delete().eq("user_id", user.id).eq("book_id", book.id);
+      setInWishlist(false);
+      toast.success("Removed from wishlist");
+    } else {
+      await supabase.from("wishlist").insert({ user_id: user.id, book_id: book.id });
+      setInWishlist(true);
+      toast.success("Added to wishlist ❤️");
+    }
+  };
+
+  const handleMarkAsRead = async () => {
     if (!book) return;
     const profileBefore = getProfile();
     const rankBefore = getRank(profileBefore.lqScore);
@@ -67,6 +95,21 @@ export default function BookDetail() {
       lqGained: gain,
       completedAt: new Date().toISOString(),
     });
+
+    // Also save to DB
+    if (user) {
+      await supabase.from("reading_history").insert({
+        user_id: user.id,
+        book_id: book.id,
+        lq_gained: gain,
+      });
+      await supabase.from("profiles").update({ lq_score: profileAfter.lqScore }).eq("id", user.id);
+      // Check achievements
+      const newBadges = await checkAndUnlockAchievements(user.id, profileAfter.lqScore);
+      if (newBadges.length > 0) {
+        toast.success(`🏆 ${newBadges.length} new badge${newBadges.length > 1 ? "s" : ""} unlocked!`);
+      }
+    }
 
     const rankAfter = getRank(profileAfter.lqScore);
     setLqGained(gain);
@@ -151,7 +194,17 @@ export default function BookDetail() {
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">{book.title}</h1>
                 <p className="text-lg text-muted-foreground mt-1">{book.author}</p>
               </div>
-              <Badge variant="secondary" className="text-sm shrink-0">{book.genre}</Badge>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleToggleWishlist}
+                  className={inWishlist ? "text-red-400 hover:text-red-300" : "text-muted-foreground hover:text-red-400"}
+                >
+                  <Heart className={`h-5 w-5 ${inWishlist ? "fill-current" : ""}`} />
+                </Button>
+                <Badge variant="secondary" className="text-sm">{book.genre}</Badge>
+              </div>
             </div>
             <div className="flex items-center gap-3 mt-3">
               <span className="font-mono text-lg font-bold" style={{ color: diffColor }}>

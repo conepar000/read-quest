@@ -1,15 +1,22 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Zap, Compass, Info } from "lucide-react";
+import { BarChart3, Search, Zap, Compass, Info, Heart, Trophy, MessageCircle, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { to: "/", icon: BarChart3, label: "Dashboard" },
   { to: "/explore", icon: Compass, label: "Explore" },
   { to: "/search", icon: Search, label: "Search" },
+  { to: "/wishlist", icon: Heart, label: "Wishlist" },
+  { to: "/achievements", icon: Trophy, label: "Badges" },
+  { to: "/chat", icon: MessageCircle, label: "Chat" },
   { to: "/about", icon: Info, label: "About" },
 ];
 
 export default function AppLayout() {
+  const { signOut } = useAuth();
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -29,7 +36,7 @@ export default function AppLayout() {
                 end={to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                    "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     isActive
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -37,9 +44,18 @@ export default function AppLayout() {
                 }
               >
                 <Icon className="h-4 w-4" />
-                {label}
+                <span className="hidden lg:inline">{label}</span>
               </NavLink>
             ))}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={signOut}
+              className="ml-2 text-muted-foreground hover:text-foreground"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </nav>
         </div>
       </header>
@@ -48,9 +64,12 @@ export default function AppLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-border/30 py-6 text-center">
-        <p className="text-xs tracking-widest uppercase text-muted-foreground/60">
-          Stop Scrolling. Start Ascending.
+      <footer className="border-t border-border/30 py-6 text-center space-y-2">
+        <p className="text-xs italic text-muted-foreground/80">
+          "A reader lives a thousand lives before he dies. The man who never reads lives only one."
+        </p>
+        <p className="text-xs tracking-widest uppercase text-primary/60 font-bold">
+          YOU CHOOSE WHAT YOU CONSUME
         </p>
       </footer>
     </div>
