@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Zap, Compass, Info, Heart, Trophy, MessageCircle, LogOut } from "lucide-react";
+import { BarChart3, Search, Zap, Compass, Info, Heart, Trophy, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
