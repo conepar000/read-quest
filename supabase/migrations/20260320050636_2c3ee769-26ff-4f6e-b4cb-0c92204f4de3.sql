@@ -1,0 +1,1 @@
+UPDATE books SET cover_url = 'https://covers.openlibrary.org/b/isbn/0486415872-M.jpg' WHERE id = '06052b54-cb00-492b-ac9b-00ea57b1a5ca';
