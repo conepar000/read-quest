@@ -44,7 +44,7 @@ const App = () => (
               <Route path="/book/:id" element={<BookDetail />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/achievements" element={<AchievementsPage />} />
-              <Route path="/chat" element={<ChatPage />} />
+              
               <Route path="/about" element={<AboutPage />} />
             </Route>
             <Route path="*" element={<NotFound />} />

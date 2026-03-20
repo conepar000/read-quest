@@ -10,7 +10,6 @@ const navItems = [
   { to: "/search", icon: Search, label: "Search" },
   { to: "/wishlist", icon: Heart, label: "Wishlist" },
   { to: "/achievements", icon: Trophy, label: "Badges" },
-  { to: "/chat", icon: MessageCircle, label: "Chat" },
   { to: "/about", icon: Info, label: "About" },
 ];
 
