@@ -12,6 +12,7 @@ import BookDetail from "@/pages/BookDetail";
 import AboutPage from "@/pages/About";
 import Onboarding from "@/pages/Onboarding";
 import Auth from "@/pages/Auth";
+import ResetPassword from "@/pages/ResetPassword";
 import WishlistPage from "@/pages/Wishlist";
 import AchievementsPage from "@/pages/Achievements";
 import ChatPage from "@/pages/Chat";
