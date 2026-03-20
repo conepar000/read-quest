@@ -54,7 +54,7 @@ export default function Auth() {
         <div className="text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
             <Zap className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-black tracking-tight text-foreground">Lexis</span>
+            <span className="text-2xl font-black tracking-tight text-foreground">Book Quest</span>
           </div>
           <p className="text-muted-foreground text-sm italic">
             "A reader lives a thousand lives before he dies. The man who never reads lives only one."
