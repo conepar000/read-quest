@@ -92,7 +92,7 @@ export default function Onboarding() {
                 <Zap className="h-16 w-16 text-primary mx-auto" />
               </motion.div>
               <h1 className="text-4xl font-black tracking-tight text-foreground">
-                Welcome to Lexis
+                Welcome to Book Quest
               </h1>
               <p className="text-muted-foreground text-lg leading-relaxed max-w-md mx-auto">
                 Your attention is priceless. Companies spend billions trying to steal it.

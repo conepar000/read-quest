@@ -24,7 +24,7 @@ export default function AppLayout() {
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-primary" />
             <span className="text-lg font-bold tracking-tight text-foreground">
-              Lexis
+              Book Quest
             </span>
           </div>
 
