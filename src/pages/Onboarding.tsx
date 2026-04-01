@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, Zap, BookOpen, Brain, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, BookOpen, Brain, Sparkles } from "lucide-react";
+import bookQuestLogo from "@/assets/book-quest-logo.jpg";
 import { Button } from "@/components/ui/button";
 import { saveOnboarding } from "@/lib/local-profile";
 
@@ -89,7 +90,7 @@ export default function Onboarding() {
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", delay: 0.2 }}
               >
-                <Zap className="h-16 w-16 text-primary mx-auto" />
+                <img src={bookQuestLogo} alt="Book Quest" className="h-20 rounded-lg mx-auto" />
               </motion.div>
               <h1 className="text-4xl font-black tracking-tight text-foreground">
                 Welcome to Book Quest
@@ -252,7 +253,7 @@ export default function Onboarding() {
               className="gap-2 rounded-xl shadow-glow"
               size="lg"
             >
-              Start Reading <Zap className="h-4 w-4" />
+              Start Reading <Sparkles className="h-4 w-4" />
             </Button>
           )}
         </div>

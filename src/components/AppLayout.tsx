@@ -1,8 +1,9 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Zap, Compass, Info, Heart, Trophy, LogOut } from "lucide-react";
+import { BarChart3, Search, Compass, Info, Heart, Trophy, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import bookQuestLogo from "@/assets/book-quest-logo.jpg";
 
 const navItems = [
   { to: "/", icon: BarChart3, label: "Dashboard" },
@@ -21,10 +22,7 @@ export default function AppLayout() {
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-primary" />
-            <span className="text-lg font-bold tracking-tight text-foreground">
-              Book Quest
-            </span>
+            <img src={bookQuestLogo} alt="Book Quest" className="h-9 rounded" />
           </div>
 
           <nav className="flex items-center gap-1">

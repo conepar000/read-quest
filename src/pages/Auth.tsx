@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, Mail, Lock, User, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from "lucide-react";
+import bookQuestLogo from "@/assets/book-quest-logo.jpg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,12 +55,18 @@ export default function Auth() {
   };
 
   const handleGoogleSignIn = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", {
+    const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
-    if (error) {
-      toast.error(error.message || "Google sign-in failed");
+    if (result.error) {
+      toast.error(result.error.message || "Google sign-in failed");
+      return;
     }
+    if (result.redirected) {
+      return;
+    }
+    toast.success("Welcome!");
+    navigate("/");
   };
 
   return (
@@ -70,9 +77,8 @@ export default function Auth() {
         className="w-full max-w-md space-y-8"
       >
         <div className="text-center space-y-3">
-          <div className="flex items-center justify-center gap-2">
-            <Zap className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-black tracking-tight text-foreground">Book Quest</span>
+          <div className="flex items-center justify-center">
+            <img src={bookQuestLogo} alt="Book Quest" className="h-16 rounded-lg" />
           </div>
           <p className="text-muted-foreground text-sm italic">
             "A reader lives a thousand lives before he dies. The man who never reads lives only one."
