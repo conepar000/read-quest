@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ArrowLeft, Zap, BookOpen, Brain, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowLeft, BookOpen, Brain, Sparkles } from "lucide-react";
+import bookQuestLogo from "@/assets/book-quest-logo.jpg";
 import { Button } from "@/components/ui/button";
 import { saveOnboarding } from "@/lib/local-profile";
 
