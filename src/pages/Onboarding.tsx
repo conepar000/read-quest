@@ -90,7 +90,7 @@ export default function Onboarding() {
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", delay: 0.2 }}
               >
-                <Zap className="h-16 w-16 text-primary mx-auto" />
+                <img src={bookQuestLogo} alt="Book Quest" className="h-20 rounded-lg mx-auto" />
               </motion.div>
               <h1 className="text-4xl font-black tracking-tight text-foreground">
                 Welcome to Book Quest

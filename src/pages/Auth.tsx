@@ -77,9 +77,8 @@ export default function Auth() {
         className="w-full max-w-md space-y-8"
       >
         <div className="text-center space-y-3">
-          <div className="flex items-center justify-center gap-2">
-            <Zap className="h-8 w-8 text-primary" />
-            <span className="text-2xl font-black tracking-tight text-foreground">Book Quest</span>
+          <div className="flex items-center justify-center">
+            <img src={bookQuestLogo} alt="Book Quest" className="h-16 rounded-lg" />
           </div>
           <p className="text-muted-foreground text-sm italic">
             "A reader lives a thousand lives before he dies. The man who never reads lives only one."

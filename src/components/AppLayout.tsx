@@ -22,10 +22,7 @@ export default function AppLayout() {
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-primary" />
-            <span className="text-lg font-bold tracking-tight text-foreground">
-              Book Quest
-            </span>
+            <img src={bookQuestLogo} alt="Book Quest" className="h-9 rounded" />
           </div>
 
           <nav className="flex items-center gap-1">
