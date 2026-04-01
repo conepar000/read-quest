@@ -55,12 +55,18 @@ export default function Auth() {
   };
 
   const handleGoogleSignIn = async () => {
-    const { error } = await lovable.auth.signInWithOAuth("google", {
+    const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
-    if (error) {
-      toast.error(error.message || "Google sign-in failed");
+    if (result.error) {
+      toast.error(result.error.message || "Google sign-in failed");
+      return;
     }
+    if (result.redirected) {
+      return;
+    }
+    toast.success("Welcome!");
+    navigate("/");
   };
 
   return (
