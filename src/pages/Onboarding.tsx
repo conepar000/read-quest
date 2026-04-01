@@ -253,7 +253,7 @@ export default function Onboarding() {
               className="gap-2 rounded-xl shadow-glow"
               size="lg"
             >
-              Start Reading <Zap className="h-4 w-4" />
+              Start Reading <Sparkles className="h-4 w-4" />
             </Button>
           )}
         </div>
