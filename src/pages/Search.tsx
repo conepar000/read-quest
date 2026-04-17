@@ -71,6 +71,27 @@ export default function SearchPage() {
         />
       </motion.div>
 
+      {/* Genre filter chips */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+        className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-thin"
+      >
+        {GENRES.map((g) => (
+          <button
+            key={g}
+            onClick={() => setGenre(g)}
+            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              genre === g
+                ? "bg-primary text-primary-foreground shadow-depth"
+                : "bg-card text-muted-foreground hover:text-foreground hover:bg-card/80"
+            }`}
+          >
+            {g}
+          </button>
+        ))}
+      </motion.div>
       {/* Results */}
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
