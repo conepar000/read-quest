@@ -78,8 +78,11 @@ export default function Auth() {
       >
         <div className="text-center space-y-3">
           <div className="flex items-center justify-center">
-            <img src={bookQuestLogo} alt="Book Quest" className="h-28 rounded-xl mix-blend-lighten" />
+            <img src={bookQuestLogo} alt="Book Quest" className="h-44 sm:h-52 mix-blend-screen" />
           </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground -mt-2">
+            Book <span className="text-gradient">Quest</span>
+          </h1>
           <p className="text-muted-foreground text-sm italic">
             "A reader lives a thousand lives before he dies. The man who never reads lives only one."
           </p>
