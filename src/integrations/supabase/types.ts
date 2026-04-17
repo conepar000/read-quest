@@ -231,7 +231,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      calculate_lq_gain: {
+        Args: {
+          book_difficulty: number
+          current_lq: number
+          page_count: number
+        }
+        Returns: number
+      }
+      required_lq_for_difficulty: {
+        Args: { difficulty: number }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
