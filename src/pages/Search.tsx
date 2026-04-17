@@ -6,8 +6,24 @@ import BookCard from "@/components/BookCard";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
+const GENRES = [
+  "All",
+  "Fiction",
+  "Non-Fiction",
+  "Memoir",
+  "Self-Help",
+  "Sci-Fi",
+  "Fantasy",
+  "Thriller",
+  "Classic",
+  "Philosophy",
+  "History",
+  "Children",
+];
+
 export default function SearchPage() {
   const [query, setQuery] = useState("");
+  const [genre, setGenre] = useState<string>("All");
   const [books, setBooks] = useState<Tables<"books">[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -20,13 +36,17 @@ export default function SearchPage() {
         q = q.or(`title.ilike.%${query}%,author.ilike.%${query}%`);
       }
 
+      if (genre !== "All") {
+        q = q.eq("genre", genre);
+      }
+
       const { data } = await q;
       setBooks(data || []);
       setLoading(false);
     }, 200);
 
     return () => clearTimeout(timeout);
-  }, [query]);
+  }, [query, genre]);
 
   return (
     <div className="space-y-8">
