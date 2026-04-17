@@ -131,9 +131,9 @@ export default function BookDetail() {
       toast.success(`🏆 ${newBadges.length} new badge${newBadges.length > 1 ? "s" : ""} unlocked!`);
     }
 
-    const rankAfter = getRank(profileAfter.lqScore);
+    const rankAfter = getRank(newLqScore);
     setLqGained(gain);
-    setNewScore(profileAfter.lqScore);
+    setNewScore(newLqScore);
     setJustCompleted(true);
     setAlreadyRead(true);
     setInQueue(false);
