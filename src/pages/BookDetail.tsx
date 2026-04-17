@@ -83,8 +83,36 @@ export default function BookDetail() {
     if (!book) return;
     const profileBefore = getProfile();
     const rankBefore = getRank(profileBefore.lqScore);
-    const gain = calculateLQGain(profileBefore.lqScore, Number(book.difficulty_score), book.page_count || undefined);
 
+    if (!user) {
+      toast.error("Please sign in to track your reading.");
+      return;
+    }
+
+    // Server-side: trigger validates unlock + computes lq_gained from books.difficulty_score
+    const { data: inserted, error: insertError } = await supabase
+      .from("reading_history")
+      .insert({ user_id: user.id, book_id: book.id, lq_gained: 0 })
+      .select("lq_gained")
+      .single();
+
+    if (insertError || !inserted) {
+      toast.error(insertError?.message || "Could not record reading.");
+      return;
+    }
+
+    const gain = inserted.lq_gained;
+
+    // Server trigger recalculated profiles.lq_score — fetch authoritative value
+    const { data: refreshed } = await supabase
+      .from("profiles")
+      .select("lq_score")
+      .eq("id", user.id)
+      .single();
+
+    const newLqScore = refreshed?.lq_score ?? profileBefore.lqScore + gain;
+
+    // Mirror in local cache so UI/history stays in sync
     const profileAfter = addReadingEntry({
       bookId: book.id,
       bookTitle: book.title,
@@ -95,20 +123,12 @@ export default function BookDetail() {
       lqGained: gain,
       completedAt: new Date().toISOString(),
     });
+    profileAfter.lqScore = newLqScore;
+    localStorage.setItem("lexis_profile", JSON.stringify(profileAfter));
 
-    // Also save to DB
-    if (user) {
-      await supabase.from("reading_history").insert({
-        user_id: user.id,
-        book_id: book.id,
-        lq_gained: gain,
-      });
-      await supabase.from("profiles").update({ lq_score: profileAfter.lqScore }).eq("id", user.id);
-      // Check achievements
-      const newBadges = await checkAndUnlockAchievements(user.id, profileAfter.lqScore);
-      if (newBadges.length > 0) {
-        toast.success(`🏆 ${newBadges.length} new badge${newBadges.length > 1 ? "s" : ""} unlocked!`);
-      }
+    const newBadges = await checkAndUnlockAchievements(user.id, newLqScore);
+    if (newBadges.length > 0) {
+      toast.success(`🏆 ${newBadges.length} new badge${newBadges.length > 1 ? "s" : ""} unlocked!`);
     }
 
     const rankAfter = getRank(profileAfter.lqScore);
