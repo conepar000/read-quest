@@ -239,6 +239,12 @@ export type Database = {
         }
         Returns: number
       }
+      grant_eligible_achievements: {
+        Args: { _user_id: string }
+        Returns: {
+          achievement_id: string
+        }[]
+      }
       required_lq_for_difficulty: {
         Args: { difficulty: number }
         Returns: number
