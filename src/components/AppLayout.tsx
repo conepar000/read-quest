@@ -20,9 +20,9 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-28 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-40 max-w-6xl items-center justify-between px-6">
           <div className="flex items-center gap-2">
-            <img src={bookQuestLogo} alt="Book Quest" className="h-20 rounded" />
+            <img src={bookQuestLogo} alt="Book Quest" className="h-32 rounded" />
           </div>
 
           <nav className="flex items-center gap-1">
