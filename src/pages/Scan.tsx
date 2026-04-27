@@ -61,21 +61,67 @@ export default function ScanPage() {
         BarcodeFormat.UPC_A,
         BarcodeFormat.UPC_E,
       ]);
-      const reader = new BrowserMultiFormatReader(hints);
-      const controls = await reader.decodeFromVideoDevice(
-        undefined,
-        videoRef.current!,
+      // TRY_HARDER lets ZXing scan harder for small / distant / blurry barcodes
+      hints.set(DecodeHintType.TRY_HARDER, true);
+
+      const reader = new BrowserMultiFormatReader(hints, {
+        delayBetweenScanAttempts: 80,
+      });
+
+      // Request the rear camera at the highest reasonable resolution with
+      // continuous autofocus. This is what makes scanning from further away
+      // actually work.
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          // @ts-expect-error - non-standard but widely supported
+          focusMode: "continuous",
+        },
+      });
+
+      const video = videoRef.current!;
+      video.srcObject = stream;
+      video.setAttribute("playsinline", "true");
+      await video.play();
+
+      // Try to lock continuous autofocus + macro-friendly settings if supported
+      try {
+        const track = stream.getVideoTracks()[0];
+        const caps: any = track.getCapabilities?.() ?? {};
+        const advanced: any[] = [];
+        if (caps.focusMode?.includes?.("continuous")) {
+          advanced.push({ focusMode: "continuous" });
+        }
+        if (advanced.length) {
+          await track.applyConstraints({ advanced });
+        }
+      } catch (err) {
+        console.warn("Could not apply advanced camera constraints", err);
+      }
+
+      const controls = await reader.decodeFromVideoElement(
+        video,
         (res, _err, ctrl) => {
           if (res) {
             const code = res.getText();
             ctrl.stop();
+            stream.getTracks().forEach((t) => t.stop());
             controlsRef.current = null;
             setScanning(false);
             handleLookup(code);
           }
         },
       );
-      controlsRef.current = controls;
+
+      controlsRef.current = {
+        stop: () => {
+          controls.stop();
+          stream.getTracks().forEach((t) => t.stop());
+        },
+      };
     } catch (e: any) {
       console.error("Camera error", e);
       toast({
