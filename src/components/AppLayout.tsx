@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { BarChart3, Search, Compass, Info, Heart, Trophy, LogOut } from "lucide-react";
+import { BarChart3, Search, Compass, Info, Heart, Trophy, LogOut, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import bookQuestLogo from "@/assets/book-quest-logo.png";
 const navItems = [
   { to: "/", icon: BarChart3, label: "Dashboard" },
   { to: "/explore", icon: Compass, label: "Explore" },
+  { to: "/scan", icon: ScanLine, label: "Scan" },
   { to: "/search", icon: Search, label: "Search" },
   { to: "/wishlist", icon: Heart, label: "Wishlist" },
   { to: "/achievements", icon: Trophy, label: "Badges" },
