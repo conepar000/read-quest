@@ -14,7 +14,6 @@ import {
   X,
   Check,
   Ruler,
-  RotateCcw,
   Focus,
   Sun,
   MoveHorizontal,
