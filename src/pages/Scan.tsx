@@ -7,7 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Card } from "@/components/ui/card";
-import { Camera, Loader2, ScanLine, X, Check } from "lucide-react";
+import {
+  Camera,
+  Loader2,
+  ScanLine,
+  X,
+  Check,
+  Ruler,
+  RotateCcw,
+  Focus,
+  Sun,
+  MoveHorizontal,
+} from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
