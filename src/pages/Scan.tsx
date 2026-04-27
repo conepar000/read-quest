@@ -7,7 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Card } from "@/components/ui/card";
-import { Camera, Loader2, ScanLine, X, Check } from "lucide-react";
+import {
+  Camera,
+  Loader2,
+  ScanLine,
+  X,
+  Check,
+  Ruler,
+  Focus,
+  Sun,
+  MoveHorizontal,
+} from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -348,13 +358,54 @@ export default function ScanPage() {
             </div>
           )}
           {looking && (
-            <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white gap-2">
+            <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white gap-2 z-20">
               <Loader2 className="h-8 w-8 animate-spin" />
               <span className="text-sm">Looking up book…</span>
             </div>
           )}
+
+          {/* Scanner guide overlay */}
           {scanning && (
-            <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-primary shadow-[0_0_20px_hsl(var(--primary))] animate-pulse" />
+            <>
+              {/* Corner brackets */}
+              <div className="absolute inset-0 z-10 pointer-events-none">
+                <div className="absolute left-4 top-4 w-8 h-8 border-l-2 border-t-2 border-primary rounded-tl" />
+                <div className="absolute right-4 top-4 w-8 h-8 border-r-2 border-t-2 border-primary rounded-tr" />
+                <div className="absolute left-4 bottom-4 w-8 h-8 border-l-2 border-b-2 border-primary rounded-bl" />
+                <div className="absolute right-4 bottom-4 w-8 h-8 border-r-2 border-b-2 border-primary rounded-br" />
+              </div>
+
+              {/* Laser line */}
+              <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 h-0.5 bg-primary shadow-[0_0_20px_hsl(var(--primary))] animate-pulse z-10" />
+
+              {/* Guide card */}
+              <div className="absolute bottom-3 left-3 right-3 z-20">
+                <div className="bg-black/70 backdrop-blur-sm rounded-lg p-3 text-white text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-semibold text-primary">
+                    <ScanLine className="h-4 w-4" />
+                    Positioning tips
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                    <div className="flex items-start gap-1.5">
+                      <Ruler className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary/80" />
+                      <span>Hold 4–8 in (10–20 cm) away</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <MoveHorizontal className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary/80" />
+                      <span>Keep barcode flat & parallel</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <Focus className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary/80" />
+                      <span>Wait for auto-focus lock</span>
+                    </div>
+                    <div className="flex items-start gap-1.5">
+                      <Sun className="h-3.5 w-3.5 mt-0.5 shrink-0 text-primary/80" />
+                      <span>Avoid glare & heavy shadows</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
           )}
         </div>
 
