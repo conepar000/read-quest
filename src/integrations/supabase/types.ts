@@ -41,6 +41,7 @@ export type Database = {
       books: {
         Row: {
           abstractness: number
+          added_by: string | null
           author: string
           cover_url: string | null
           created_at: string
@@ -55,6 +56,7 @@ export type Database = {
         }
         Insert: {
           abstractness: number
+          added_by?: string | null
           author: string
           cover_url?: string | null
           created_at?: string
@@ -69,6 +71,7 @@ export type Database = {
         }
         Update: {
           abstractness?: number
+          added_by?: string | null
           author?: string
           cover_url?: string | null
           created_at?: string
