@@ -15,6 +15,7 @@ import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import WishlistPage from "@/pages/Wishlist";
 import AchievementsPage from "@/pages/Achievements";
+import ScanPage from "@/pages/Scan";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
               <Route path="/search" element={<SearchPage />} />
               <Route path="/book/:id" element={<BookDetail />} />
               <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/scan" element={<ScanPage />} />
               <Route path="/achievements" element={<AchievementsPage />} />
               
               <Route path="/about" element={<AboutPage />} />
