@@ -19,13 +19,19 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      {/* Top header */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-40 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:h-28 sm:px-6">
           <div className="flex items-center gap-2">
-            <img src={bookQuestLogo} alt="Book Quest" className="h-32 rounded" />
+            <img
+              src={bookQuestLogo}
+              alt="Book Quest"
+              className="h-14 sm:h-20 md:h-24 rounded"
+            />
           </div>
 
-          <nav className="flex items-center gap-1">
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1">
             {navItems.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
@@ -54,14 +60,53 @@ export default function AppLayout() {
               <LogOut className="h-4 w-4" />
             </Button>
           </nav>
+
+          {/* Mobile sign-out only */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={signOut}
+            className="md:hidden text-muted-foreground hover:text-foreground"
+            title="Sign out"
+          >
+            <LogOut className="h-5 w-5" />
+          </Button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-border/30 py-6 text-center space-y-2">
+      {/* Mobile bottom nav */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-center justify-around px-1 py-1.5">
+          {navItems.map(({ to, icon: Icon, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              className={({ isActive }) =>
+                cn(
+                  "flex flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px] font-medium transition-colors",
+                  isActive
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className={cn("h-5 w-5", isActive && "scale-110")} />
+                  <span>{label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+
+      <footer className="hidden md:block border-t border-border/30 py-6 text-center space-y-2">
         <p className="text-xs italic text-muted-foreground/80">
           "A reader lives a thousand lives before he dies. The man who never reads lives only one."
         </p>
