@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import BookCard from "@/components/BookCard";
+import AddBookPanel from "@/components/AddBookPanel";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -27,6 +28,8 @@ export default function SearchPage() {
   const [books, setBooks] = useState<Tables<"books">[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
   useEffect(() => {
     const timeout = setTimeout(async () => {
       setLoading(true);
@@ -46,7 +49,7 @@ export default function SearchPage() {
     }, 200);
 
     return () => clearTimeout(timeout);
-  }, [query, genre]);
+  }, [query, genre, refreshKey]);
 
   return (
     <div className="space-y-8">
@@ -54,6 +57,8 @@ export default function SearchPage() {
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Search Books</h1>
         <p className="text-muted-foreground mt-1">Find your next challenge</p>
       </motion.div>
+
+      <AddBookPanel onAdded={() => setRefreshKey((k) => k + 1)} />
 
       {/* Search input */}
       <motion.div
