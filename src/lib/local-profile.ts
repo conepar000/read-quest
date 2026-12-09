@@ -1,3 +1,5 @@
+import { isGuestMode } from "./guest-mode";
+
 export interface ReadingEntry {
   bookId: string;
   bookTitle: string;
@@ -30,11 +32,17 @@ export interface UserProfile {
   lqScore: number;
   readingHistory: ReadingEntry[];
   readingQueue: QueueEntry[];
+  wishlist?: string[];
   onboarding?: OnboardingData;
   createdAt: string;
 }
 
 const PROFILE_KEY = 'lexis_profile';
+const GUEST_PROFILE_KEY = 'bookquest_guest_profile';
+
+function profileKey(): string {
+  return isGuestMode() ? GUEST_PROFILE_KEY : PROFILE_KEY;
+}
 
 function getDefaultProfile(): UserProfile {
   return {
@@ -48,7 +56,7 @@ function getDefaultProfile(): UserProfile {
 
 export function getProfile(): UserProfile {
   try {
-    const raw = localStorage.getItem(PROFILE_KEY);
+    const raw = localStorage.getItem(profileKey());
     if (raw) {
       const profile = JSON.parse(raw);
       if (!profile.readingQueue) profile.readingQueue = [];
@@ -61,7 +69,16 @@ export function getProfile(): UserProfile {
 }
 
 export function saveProfile(profile: UserProfile): void {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  localStorage.setItem(profileKey(), JSON.stringify(profile));
+}
+
+export function toggleGuestWishlist(bookId: string): boolean {
+  const profile = getProfile();
+  const wishlist = profile.wishlist ?? [];
+  const added = !wishlist.includes(bookId);
+  profile.wishlist = added ? [...wishlist, bookId] : wishlist.filter(id => id !== bookId);
+  saveProfile(profile);
+  return added;
 }
 
 export function addReadingEntry(entry: ReadingEntry): UserProfile {

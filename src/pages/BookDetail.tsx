@@ -10,7 +10,7 @@ import ProgressToast from "@/components/ProgressToast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { calculateLQGain, getRank, getDifficultyColor, canReadBook, getRequiredLQ } from "@/lib/lq-engine";
-import { getProfile, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
+import { getProfile, saveProfile, toggleGuestWishlist, addReadingEntry, hasReadBook, addToQueue, isInQueue } from "@/lib/local-profile";
 import { checkAndUnlockAchievements } from "@/lib/achievements";
 import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -18,7 +18,7 @@ import { toast } from "sonner";
 export default function BookDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [book, setBook] = useState<Tables<"books"> | null>(null);
   const [loading, setLoading] = useState(true);
   const [alreadyRead, setAlreadyRead] = useState(false);
@@ -38,6 +38,7 @@ export default function BookDetail() {
       setBook(data);
       setAlreadyRead(hasReadBook(id));
       setInQueue(isInQueue(id));
+      if (isGuest) setInWishlist(getProfile().wishlist?.includes(id) ?? false);
       // Check wishlist
       if (user) {
         const { data: wl } = await supabase
@@ -51,7 +52,7 @@ export default function BookDetail() {
       setLoading(false);
     }
     fetch();
-  }, [id, user]);
+  }, [id, user, isGuest]);
 
   const handleAddToQueue = () => {
     if (!book) return;
@@ -67,6 +68,10 @@ export default function BookDetail() {
   };
 
   const handleToggleWishlist = async () => {
+    if (book && isGuest) {
+      setInWishlist(toggleGuestWishlist(book.id));
+      return;
+    }
     if (!book || !user) return;
     if (inWishlist) {
       await supabase.from("wishlist").delete().eq("user_id", user.id).eq("book_id", book.id);
@@ -80,15 +85,24 @@ export default function BookDetail() {
   };
 
   const handleMarkAsRead = async () => {
-    if (!book) return;
+    if (!book || hasReadBook(book.id)) return;
     const profileBefore = getProfile();
     const rankBefore = getRank(profileBefore.lqScore);
 
-    if (!user) {
+    if (!canReadBook(profileBefore.lqScore, Number(book.difficulty_score))) {
+      toast.error("Read easier books to unlock this challenge first.");
+      return;
+    }
+
+    if (!user && !isGuest) {
       toast.error("Please sign in to track your reading.");
       return;
     }
 
+    let gain = calculateLQGain(profileBefore.lqScore, Number(book.difficulty_score), book.page_count ?? undefined);
+    let newLqScore = profileBefore.lqScore + gain;
+
+    if (user) {
     // Server-side: trigger validates unlock + computes lq_gained from books.difficulty_score
     const { data: inserted, error: insertError } = await supabase
       .from("reading_history")
@@ -101,7 +115,7 @@ export default function BookDetail() {
       return;
     }
 
-    const gain = inserted.lq_gained;
+    gain = inserted.lq_gained;
 
     // Server trigger recalculated profiles.lq_score — fetch authoritative value
     const { data: refreshed } = await supabase
@@ -110,7 +124,8 @@ export default function BookDetail() {
       .eq("id", user.id)
       .single();
 
-    const newLqScore = refreshed?.lq_score ?? profileBefore.lqScore + gain;
+    newLqScore = refreshed?.lq_score ?? profileBefore.lqScore + gain;
+    }
 
     // Mirror in local cache so UI/history stays in sync
     const profileAfter = addReadingEntry({
@@ -124,11 +139,13 @@ export default function BookDetail() {
       completedAt: new Date().toISOString(),
     });
     profileAfter.lqScore = newLqScore;
-    localStorage.setItem("lexis_profile", JSON.stringify(profileAfter));
+    saveProfile(profileAfter);
 
+    if (user) {
     const newBadges = await checkAndUnlockAchievements(user.id, newLqScore);
     if (newBadges.length > 0) {
       toast.success(`🏆 ${newBadges.length} new badge${newBadges.length > 1 ? "s" : ""} unlocked!`);
+    }
     }
 
     const rankAfter = getRank(newLqScore);
@@ -219,6 +236,7 @@ export default function BookDetail() {
                   variant="ghost"
                   size="icon"
                   onClick={handleToggleWishlist}
+                  aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
                   className={inWishlist ? "text-red-400 hover:text-red-300" : "text-muted-foreground hover:text-red-400"}
                 >
                   <Heart className={`h-5 w-5 ${inWishlist ? "fill-current" : ""}`} />

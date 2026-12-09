@@ -16,7 +16,7 @@ const navItems = [
 ];
 
 export default function AppLayout() {
-  const { signOut } = useAuth();
+  const { signOut, isGuest } = useAuth();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -56,7 +56,8 @@ export default function AppLayout() {
               size="icon"
               onClick={signOut}
               className="ml-2 text-muted-foreground hover:text-foreground"
-              title="Sign out"
+              title={isGuest ? "Exit guest mode" : "Sign out"}
+              aria-label={isGuest ? "Exit guest mode" : "Sign out"}
             >
               <LogOut className="h-4 w-4" />
             </Button>
@@ -68,12 +69,20 @@ export default function AppLayout() {
             size="icon"
             onClick={signOut}
             className="md:hidden text-muted-foreground hover:text-foreground"
-            title="Sign out"
+            title={isGuest ? "Exit guest mode" : "Sign out"}
+            aria-label={isGuest ? "Exit guest mode" : "Sign out"}
           >
             <LogOut className="h-5 w-5" />
           </Button>
         </div>
       </header>
+
+      {isGuest && <div className="border-b border-border bg-secondary/50">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">Guest mode · Progress saved on this device only</p>
+          <Button asChild variant="link" size="sm"><NavLink to="/auth">Sign in</NavLink></Button>
+        </div>
+      </div>}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-8">
         <Outlet />

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { getDifficultyColor } from "@/lib/lq-engine";
 import type { Tables } from "@/integrations/supabase/types";
+import { getProfile, toggleGuestWishlist } from "@/lib/local-profile";
 
 interface WishlistItem {
   id: string;
@@ -17,11 +18,19 @@ interface WishlistItem {
 }
 
 export default function WishlistPage() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchWishlist = async () => {
+    if (isGuest) {
+      const ids = getProfile().wishlist ?? [];
+      if (ids.length === 0) { setItems([]); setLoading(false); return; }
+      const { data } = await supabase.from("books").select("*").in("id", ids);
+      setItems((data ?? []).map(book => ({ id: book.id, book_id: book.id, added_at: "", books: book })));
+      setLoading(false);
+      return;
+    }
     if (!user) return;
     const { data } = await supabase
       .from("wishlist")
@@ -34,9 +43,14 @@ export default function WishlistPage() {
 
   useEffect(() => {
     fetchWishlist();
-  }, [user]);
+  }, [user, isGuest]);
 
   const handleRemove = async (id: string) => {
+    if (isGuest) {
+      toggleGuestWishlist(id);
+      setItems(prev => prev.filter(i => i.id !== id));
+      return;
+    }
     await supabase.from("wishlist").delete().eq("id", id);
     setItems(prev => prev.filter(i => i.id !== id));
   };

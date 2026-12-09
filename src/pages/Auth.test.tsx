@@ -5,7 +5,7 @@ import Auth from "./Auth";
 
 const mocks = vi.hoisted(() => ({
   oauth: vi.fn(), getUser: vi.fn(), navigate: vi.fn(),
-  auth: { user: null as null | { id: string }, loading: false },
+  auth: { user: null as null | { id: string }, loading: false, startGuest: vi.fn() },
 }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOAuth: mocks.oauth } } }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: mocks.getUser } } }));
@@ -59,5 +59,14 @@ describe("Google sign-in", () => {
     mocks.auth.user = { id: "reader" };
     render(<MemoryRouter><Auth /></MemoryRouter>);
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/", { replace: true }));
+  });
+
+  it("opens guest mode without requesting authentication", () => {
+    render(<MemoryRouter><Auth /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Continue as Guest" }));
+    expect(mocks.auth.startGuest).toHaveBeenCalledOnce();
+    expect(mocks.oauth).not.toHaveBeenCalled();
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.navigate).toHaveBeenCalledWith("/", { replace: true });
   });
 });

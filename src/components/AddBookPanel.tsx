@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import GuestSignIn from "@/components/GuestSignIn";
 import { useToast } from "@/hooks/use-toast";
 import { getDifficultyColor, getDifficultyLabel } from "@/lib/lq-engine";
 
@@ -42,7 +43,7 @@ interface LookupResult {
 }
 
 export default function AddBookPanel({ onAdded }: { onAdded?: () => void }) {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"isbn" | "manual">("isbn");
@@ -154,6 +155,7 @@ export default function AddBookPanel({ onAdded }: { onAdded?: () => void }) {
   };
 
   const diff = result ? Math.round(result.ai.difficulty_score * 10) / 10 : null;
+  if (isGuest) return <GuestSignIn feature="Add your own book" />;
 
   return (
     <motion.div

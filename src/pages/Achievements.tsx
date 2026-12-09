@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Trophy, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import GuestSignIn from "@/components/GuestSignIn";
 
 interface Achievement {
   id: string;
@@ -13,7 +14,7 @@ interface Achievement {
 }
 
 export default function AchievementsPage() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const [all, setAll] = useState<Achievement[]>([]);
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -29,6 +30,8 @@ export default function AchievementsPage() {
       setLoading(false);
     });
   }, [user]);
+
+  if (isGuest) return <GuestSignIn feature="Achievement badges" />;
 
   const categories = [
     { key: "milestone", label: "Milestones" },

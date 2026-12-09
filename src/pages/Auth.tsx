@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, startGuest } = useAuth();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -258,6 +258,10 @@ export default function Auth() {
                 {googleLoading ? "Connecting to Google…" : "Sign in with Google"}
               </Button>
               {googleError && <p role="alert" className="text-sm text-destructive">{googleError}</p>}
+              <Button type="button" variant="ghost" className="w-full h-12 gap-2" disabled={loading || googleLoading || authLoading}
+                onClick={() => { startGuest(); navigate("/", { replace: true }); }}>
+                Continue as Guest <ArrowRight className="h-4 w-4" />
+              </Button>
             </>
           )}
         </div>

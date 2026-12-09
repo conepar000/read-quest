@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import GuestSignIn from "@/components/GuestSignIn";
 
 interface Message {
   role: "user" | "assistant";
@@ -12,6 +14,7 @@ interface Message {
 }
 
 export default function ExploreChat() {
+  const { isGuest } = useAuth();
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
@@ -55,6 +58,8 @@ export default function ExploreChat() {
       setLoading(false);
     }
   };
+
+  if (isGuest) return <GuestSignIn feature="AI reading coach" />;
 
   return (
     <div className="flex flex-col h-[calc(100vh-18rem)]">

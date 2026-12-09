@@ -21,6 +21,7 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import GuestSignIn from "@/components/GuestSignIn";
 
 type LookupResult = {
   meta: {
@@ -42,7 +43,7 @@ type LookupResult = {
 };
 
 export default function ScanPage() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const navigate = useNavigate();
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<{ stop: () => void } | null>(null);
@@ -235,6 +236,7 @@ export default function ScanPage() {
   };
 
   // ------- Render -------
+  if (isGuest) return <GuestSignIn feature="Scan and add books" />;
 
   if (result) {
     const { meta, ai } = result;
