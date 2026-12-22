@@ -1,54 +1,28 @@
-# Welcome to your Lovable project
+# Book Quest
 
 ## Project info
 
 **URL**: https://bookquestelo.lovable.app
 
-## How can I edit this code?
+## Making of Book Quest as a Personal Project
 
-There are several ways of editing your application.
+Book Quest is a passion project designed to make reading more engaging by combining personal development with the progression mechanics of video games.
 
-**Use Lovable**
+In a world dominated by endless scrolling, short-form content, and shrinking attention spans, Book Quest encourages users to reclaim their attention through reading. The idea is simple: turn intellectual growth into a game.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Books become quests, reading becomes progression, and knowledge becomes your reward. Rather than simply counting the number of books completed, Book Quest incorporates a difficulty-based ranking system that awards more rank points for tackling challenging literature. The more ambitious your reading journey, the further you climb.
 
-Changes made via Lovable will be committed automatically to this repo.
+Whether you're starting with fiction, exploring personal development, or working your way through philosophical and literary classics, Book Quest encourages you to challenge yourself, expand your perspective, and develop a lifelong reading habit.
 
-**Use your preferred IDE**
+**The Vision**
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Book Quest was built around the belief that attention is one of our most valuable resources. Modern technology constantly competes for it, often at the expense of focus, curiosity, and meaningful learning.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+This project aims to make reading an engaging alternative by borrowing elements from gaming that motivate people to set goals, overcome challenges, and track their progress.
 
-Follow these steps:
+The ultimate goal isn't just to read more books. It's to become a more knowledgeable, focused, and well-rounded person along the way.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Stop Scrolling. Start Ascending.
 
 ## What technologies are used for this project?
 
@@ -60,14 +34,4 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Thank you for checking out my passion project!
