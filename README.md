@@ -49,4 +49,5 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
-## Thank you for checking out my passion project! -Parker
+## Thank you for checking out my passion project! 
+- Parker
